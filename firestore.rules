@@ -1,9 +1,13 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
+    function signedIn() {
+      return request.auth != null;
+    }
+
     function isAdmin() {
-      return signedIn() && request.auth.token.email == 'admin1@nightmare-game.com';
+      return signedIn()
+        && request.auth.token.email == 'admin1@nightmare-game.com';
     }
 
     match /users/{uid} {
@@ -11,44 +15,39 @@ service cloud.firestore {
         && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['username', 'banned', 'reason', 'createdAt'])
         && request.resource.data.username is string
-        && request.resource.data.username.matches('^[A-Za-z0-9_]{3,18}
-
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow update: if isAdmin()
-        && resource.data.username != 'admin1'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['banned', 'reason']);
-      allow delete: if isAdmin() && resource.data.username != 'admin1';
-    }
-
-    match /presence/{uid} {
-      allow create, update: if signedIn()
-        && request.auth.uid == uid
-        && request.resource.data.username is string;
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
-    }
-  }
-})
+        && request.resource.data.username.matches('^[A-Za-z0-9_]{3,18}$')
         && request.resource.data.banned == false
         && request.resource.data.reason == ''
-        && ((request.auth.token.email == 'admin1@nightmare-game.com'
-             && request.resource.data.username == 'admin1')
-            || (request.auth.token.email != 'admin1@nightmare-game.com'
-                && request.resource.data.username != 'admin1'));
+        && (
+          (request.auth.token.email == 'admin1@nightmare-game.com'
+            && request.resource.data.username == 'admin1')
+          ||
+          (request.auth.token.email != 'admin1@nightmare-game.com'
+            && request.resource.data.username != 'admin1')
+        );
 
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow read: if signedIn()
+        && (request.auth.uid == uid || isAdmin());
+
       allow update: if isAdmin()
         && resource.data.username != 'admin1'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['banned', 'reason']);
-      allow delete: if isAdmin() && resource.data.username != 'admin1';
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['banned', 'reason']);
+
+      allow delete: if isAdmin()
+        && resource.data.username != 'admin1';
     }
 
     match /presence/{uid} {
       allow create, update: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.username is string;
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
+
+      allow read: if signedIn()
+        && (request.auth.uid == uid || isAdmin());
+
+      allow delete: if signedIn()
+        && (request.auth.uid == uid || isAdmin());
     }
   }
 }
