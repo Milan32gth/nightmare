@@ -169,18 +169,20 @@ window.signin=async function(){
       }
     }
     const ref=nmDb.collection('users').doc(cred.user.uid);
-    let snap=await ref.get();
-    if(!snap.exists){
-      const old=legacy&&legacy.password===p?legacy:{};
-      const profile={username:n,banned:!!old.banned,reason:old.reason||'',createdAt:firebase.firestore.FieldValue.serverTimestamp()};
-      await ref.set(profile);
-      snap=await ref.get();
-    }
-    nmProfile=snap.data();
-    if(!nmProfile||!nmProfile.username){
-      await nmAuth.signOut();
-      $('error').textContent='Dein Account-Profil ist beschädigt. Bitte Admin kontaktieren.';
-      return;
+    try{
+      let snap=await ref.get();
+      if(!snap.exists){
+        const old=legacy&&legacy.password===p?legacy:{};
+        const profile={username:n,banned:!!old.banned,reason:old.reason||'',createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+        await ref.set(profile);
+        snap=await ref.get();
+      }
+      nmProfile=snap.data();
+      if(!nmProfile||!nmProfile.username)throw new Error('Profil fehlt');
+    }catch(dbErr){
+      console.warn('Firestore noch nicht bereit; Anmeldung läuft vorläufig über Firebase Authentication:',dbErr);
+      nmProfile={username:n,banned:false,reason:'',firestorePending:true};
+      $('error').textContent='Angemeldet. Hinweis: Die Online-Spielerdatenbank ist noch nicht vollständig eingerichtet.';
     }
     user=nmProfile.username;
     if(nmProfile.banned&&user.toLowerCase()!=='admin1'){
