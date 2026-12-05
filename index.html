@@ -206,11 +206,47 @@ window.signin=async function(){
   }
 }
 window.logout=async function(){stopPresence();try{await nmAuth.signOut()}catch(e){}user='';nmProfile=null;$('pass').value='';view('auth')};
-window.adminOpen=async function(){if(user!=='admin1'||!nmAuth.currentUser)return;renderUsers();$('admin').classList.remove('hidden');if(adminRefreshTimer)clearInterval(adminRefreshTimer);adminRefreshTimer=setInterval(renderUsers,1800)};
+window.adminOpen=async function(){if(user!=='admin1'||!nmAuth.currentUser)return;$('admin').classList.remove('hidden');window.renderUsers();if(adminRefreshTimer)clearInterval(adminRefreshTimer);adminRefreshTimer=setInterval(()=>{if(!$('admin').classList.contains('hidden'))window.renderUsers()},5000)};
 window.startPresence=function(){stopPresence();writePresence();nmPresenceTimer=setInterval(writePresence,2500)};
 window.stopPresence=function(){if(nmPresenceTimer)clearInterval(nmPresenceTimer);nmPresenceTimer=null;if(nmAuth.currentUser)nmDb.collection('presence').doc(nmAuth.currentUser.uid).delete().catch(()=>{})};
 window.writePresence=async function(){const a=nmAuth.currentUser;if(!a||!user)return;const worlds=['Krankenhaus','Dunkler Wald','Verlassene Stadt','Untergrundlabor','Schule','U-Bahn','Hotel','Gefängnis','Fabrik','Herrenhaus'];try{await nmDb.collection('presence').doc(a.uid).set({username:user,ts:firebase.firestore.FieldValue.serverTimestamp(),game:$('game').style.display==='block',world:worlds[world]||'Menü',x:Math.round(playerPosX*10)/10,z:Math.round(playerPosY*10)/10,distance:distanceMeters,hidden:hiddenNow,hasKey:hasKey},{merge:true})}catch(e){console.warn('Presence:',e)}};
-window.renderUsers=async function(){if(user!=='admin1')return;const box=$('users');box.innerHTML='';try{const [us,ps]=await Promise.all([nmDb.collection('users').get(),nmDb.collection('presence').get()]);const pres={};ps.forEach(d=>pres[d.id]=d.data());const docs=[];us.forEach(d=>docs.push({id:d.id,...d.data()}));docs.sort((a,b)=>(a.username||'').localeCompare(b.username||''));$('accountSummary').textContent='Zentrale Accounts: '+docs.length+' · Live-Aktualisierung: '+new Date().toLocaleTimeString();if(!docs.length)box.textContent='Noch keine Accounts vorhanden.';docs.forEach(u=>{const p=pres[u.id],online=!!(p&&p.ts&&Date.now()-p.ts.toDate().getTime()<8000),line=document.createElement('div');line.className='adminrow';const label=document.createElement('span');label.textContent=(u.username||'Unbekannt')+' · '+(u.banned?'GEBANNT':'Aktiv')+(u.username==='admin1'?' · Geschützt':'');const actions=document.createElement('div');actions.className='accountActions';const status=document.createElement('span');status.className=online?'online':'offline';status.textContent=online?'● ONLINE':'○ OFFLINE';actions.append(status);const inspect=document.createElement('button');inspect.className='alt';inspect.textContent='Live ansehen';inspect.onclick=()=>{$('accountLive').innerHTML='';const h=document.createElement('h3');h.textContent='Live: '+(u.username||'Spieler');$('accountLive').append(h);const info=document.createElement('div');info.className='liveLine';info.textContent=online?'Status: '+(p.game?'Im Spiel':'Im Menü')+' · Map: '+(p.world||'Unbekannt')+' · Abstand: '+(p.distance??'?')+' m · Versteckt: '+(p.hidden?'Ja':'Nein')+' · Schlüssel: '+(p.hasKey?'Ja':'Nein'):'Spieler ist momentan offline.';$('accountLive').append(info)};actions.append(inspect);if(u.username!=='admin1'){const ban=document.createElement('button');ban.textContent=u.banned?'Entbannen':'Bannen';ban.onclick=async()=>{try{if(u.banned){await nmDb.collection('users').doc(u.id).update({banned:false,reason:''})}else{const reason=prompt('Banngrund für '+u.username+':');if(reason===null)return;await nmDb.collection('users').doc(u.id).update({banned:true,reason:reason.trim()||'Kein Grund angegeben'})}renderUsers()}catch(e){alert(nmError(e))}};actions.append(ban);const del=document.createElement('button');del.className='alt';del.textContent='Profil löschen';del.onclick=async()=>{if(!confirm('Profil von '+u.username+' löschen? Der Auth-Login bleibt bestehen, bis ein sicherer Server-Endpunkt eingerichtet ist.'))return;try{await nmDb.collection('users').doc(u.id).delete();await nmDb.collection('presence').doc(u.id).delete();renderUsers()}catch(e){alert(nmError(e))}};actions.append(del)}line.append(label,actions);box.append(line)})}catch(e){$('accountSummary').textContent=nmError(e)}};
+window._nmAdminRenderBusy=false;
+window.renderUsers=async function(){
+ if(user!=='admin1'||!nmAuth.currentUser||window._nmAdminRenderBusy)return;
+ window._nmAdminRenderBusy=true;
+ const box=$('users');
+ try{
+  const [us,ps]=await Promise.all([nmDb.collection('users').get(),nmDb.collection('presence').get()]);
+  if(user!=='admin1'||$('admin').classList.contains('hidden'))return;
+  const pres={};ps.forEach(d=>pres[d.id]=d.data());
+  const docs=[];us.forEach(d=>docs.push({id:d.id,...d.data()}));
+  docs.sort((a,b)=>(a.username||'').localeCompare(b.username||''));
+  $('accountSummary').textContent='Zentrale Accounts: '+docs.length+' · Aktualisiert: '+new Date().toLocaleTimeString();
+  const frag=document.createDocumentFragment();
+  if(!docs.length){const empty=document.createElement('p');empty.textContent='Noch keine Accounts vorhanden.';frag.append(empty)}
+  docs.forEach(u=>{
+   const p=pres[u.id],online=!!(p&&p.ts&&Date.now()-p.ts.toDate().getTime()<8000);
+   const line=document.createElement('div');line.className='adminrow';
+   const label=document.createElement('span');label.textContent=(u.username||'Unbekannt')+' · '+(u.banned?'GEBANNT':'Aktiv')+(u.username==='admin1'?' · Geschützt':'');
+   const actions=document.createElement('div');actions.className='accountActions';
+   const status=document.createElement('span');status.className=online?'online':'offline';status.textContent=online?'● ONLINE':'○ OFFLINE';actions.append(status);
+   const inspect=document.createElement('button');inspect.className='alt';inspect.textContent='Live ansehen';
+   inspect.onclick=()=>{selectedAccount=u.username;$('accountLive').textContent='';const h=document.createElement('h3');h.textContent='Live: '+(u.username||'Spieler');const info=document.createElement('div');info.className='liveLine';info.textContent=online?'Status: '+(p.game?'Im Spiel':'Im Menü')+' · Map: '+(p.world||'Unbekannt')+' · Abstand: '+(p.distance??'?')+' m · Versteckt: '+(p.hidden?'Ja':'Nein')+' · Schlüssel: '+(p.hasKey?'Ja':'Nein'):'Spieler ist momentan offline.';$('accountLive').append(h,info)};
+   actions.append(inspect);
+   if(u.username!=='admin1'){
+    const ban=document.createElement('button');ban.textContent=u.banned?'Entbannen':'Bannen';
+    ban.onclick=async()=>{try{if(u.banned)await nmDb.collection('users').doc(u.id).update({banned:false,reason:''});else{const reason=prompt('Banngrund für '+u.username+':');if(reason===null)return;await nmDb.collection('users').doc(u.id).update({banned:true,reason:reason.trim()||'Kein Grund angegeben'})}window.renderUsers()}catch(e){alert(nmError(e))}};
+    actions.append(ban);
+    const del=document.createElement('button');del.className='alt';del.textContent='Profil löschen';
+    del.onclick=async()=>{if(!confirm('Profil von '+u.username+' löschen? Der Firebase-Login bleibt bestehen.'))return;try{await nmDb.collection('users').doc(u.id).delete();await nmDb.collection('presence').doc(u.id).delete();window.renderUsers()}catch(e){alert(nmError(e))}};
+    actions.append(del);
+   }
+   line.append(label,actions);frag.append(line);
+  });
+  box.replaceChildren(frag);
+ }catch(e){$('accountSummary').textContent=nmError(e)}
+ finally{window._nmAdminRenderBusy=false}
+}
 window.removePlayer=function(){alert('Das vollständige Löschen eines Firebase-Auth-Kontos benötigt eine Admin-Cloud-Function. Das Profil-Löschen ist im Admin-Menü verfügbar.')};
 window.getPresence=function(){return null};
 </script>
