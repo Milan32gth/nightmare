@@ -213,7 +213,29 @@ window.signin=async function(){
   }
 }
 window.logout=async function(){stopPresence();try{await nmAuth.signOut()}catch(e){}user='';nmProfile=null;$('pass').value='';view('auth')};
-window.adminOpen=async function(){if(user!=='admin1'||!nmAuth.currentUser)return;$('admin').classList.remove('hidden');window.renderUsers();if(adminRefreshTimer)clearInterval(adminRefreshTimer);adminRefreshTimer=setInterval(()=>{if(!$('admin').classList.contains('hidden'))window.renderUsers()},5000)};
+window._nmAdminUsersCache=[];
+window._nmAdminPresenceCache={};
+window._nmAdminUnsubUsers=null;
+window._nmAdminUnsubPresence=null;
+window.adminOpen=async function(){
+ if(user!=='admin1'||!nmAuth.currentUser)return;
+ $('admin').classList.remove('hidden');
+ if(window._nmAdminUnsubUsers)window._nmAdminUnsubUsers();
+ if(window._nmAdminUnsubPresence)window._nmAdminUnsubPresence();
+ window._nmAdminUnsubUsers=nmDb.collection('users').onSnapshot(snap=>{
+  window._nmAdminUsersCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+  window.renderUsers();
+ },err=>{$('accountSummary').textContent=nmError(err)});
+ window._nmAdminUnsubPresence=nmDb.collection('presence').onSnapshot(snap=>{
+  const cache={};snap.forEach(d=>cache[d.id]=d.data());
+  window._nmAdminPresenceCache=cache;
+  window.renderUsers();
+ },err=>{$('accountSummary').textContent=nmError(err)});
+};
+window.adminCloseLive=function(){
+ if(window._nmAdminUnsubUsers){window._nmAdminUnsubUsers();window._nmAdminUnsubUsers=null}
+ if(window._nmAdminUnsubPresence){window._nmAdminUnsubPresence();window._nmAdminUnsubPresence=null}
+};
 window.startPresence=function(){stopPresence();writePresence();nmPresenceTimer=setInterval(writePresence,2500)};
 window.stopPresence=function(){if(nmPresenceTimer)clearInterval(nmPresenceTimer);nmPresenceTimer=null;if(nmAuth.currentUser)nmDb.collection('presence').doc(nmAuth.currentUser.uid).delete().catch(()=>{})};
 window.writePresence=async function(){const a=nmAuth.currentUser;if(!a||!user)return;const worlds=['Krankenhaus','Dunkler Wald','Verlassene Stadt','Untergrundlabor','Schule','U-Bahn','Hotel','Gefängnis','Fabrik','Herrenhaus'];try{await nmDb.collection('presence').doc(a.uid).set({username:user,ts:firebase.firestore.FieldValue.serverTimestamp(),game:$('game').style.display==='block',world:worlds[world]||'Menü',x:Math.round(playerPosX*10)/10,z:Math.round(playerPosY*10)/10,distance:distanceMeters,hidden:hiddenNow,hasKey:hasKey},{merge:true})}catch(e){console.warn('Presence:',e)}};
@@ -223,16 +245,15 @@ window.renderUsers=async function(){
  window._nmAdminRenderBusy=true;
  const box=$('users');
  try{
-  const [us,ps]=await Promise.all([nmDb.collection('users').get(),nmDb.collection('presence').get()]);
   if(user!=='admin1'||$('admin').classList.contains('hidden'))return;
-  const pres={};ps.forEach(d=>pres[d.id]=d.data());
-  const docs=[];us.forEach(d=>docs.push({id:d.id,...d.data()}));
+  const pres=window._nmAdminPresenceCache||{};
+  const docs=(window._nmAdminUsersCache||[]).slice();
   docs.sort((a,b)=>(a.username||'').localeCompare(b.username||''));
   $('accountSummary').textContent='Zentrale Accounts: '+docs.length+' · Aktualisiert: '+new Date().toLocaleTimeString();
   const frag=document.createDocumentFragment();
   if(!docs.length){const empty=document.createElement('p');empty.textContent='Noch keine Accounts vorhanden.';frag.append(empty)}
   docs.forEach(u=>{
-   const p=pres[u.id],online=!!(p&&p.ts&&Date.now()-p.ts.toDate().getTime()<8000);
+   const p=pres[u.id],stamp=p&&p.ts,online=!!(stamp&&((stamp.toDate?stamp.toDate().getTime():new Date(stamp).getTime())>Date.now()-10000));
    const line=document.createElement('div');line.className='adminrow';
    const label=document.createElement('span');label.textContent=(u.username||'Unbekannt')+' · '+(u.banned?'GEBANNT':'Aktiv')+(u.username==='admin1'?' · Geschützt':'');
    const actions=document.createElement('div');actions.className='accountActions';
