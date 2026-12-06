@@ -29,10 +29,17 @@ service cloud.firestore {
       allow read: if signedIn()
         && (request.auth.uid == uid || isAdmin());
 
-      allow update: if isAdmin()
+      // Admin darf nur Bannstatus und Bann-Grund anderer Accounts ändern.
+      // Benutzername und Erstellungsdatum bleiben unveränderlich.
+      allow update: if signedIn()
+        && request.auth.token.email == 'admin1@nightmare-game.com'
+        && resource.data.username is string
         && resource.data.username != 'admin1'
+        && request.resource.data.username == resource.data.username
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['banned', 'reason']);
+          .hasOnly(['banned', 'reason'])
+        && request.resource.data.banned is bool
+        && request.resource.data.reason is string;
 
       allow delete: if isAdmin()
         && resource.data.username != 'admin1';
