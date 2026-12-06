@@ -268,8 +268,9 @@ window.updateRemotePlayers=function(snap){
  Object.keys(window._nmRemotePlayers).forEach(id=>{if(!seen.has(id)){const o=window._nmRemotePlayers[id];if(o.parent)o.parent.remove(o);delete window._nmRemotePlayers[id]}});
 };
 window.startPresence=function(){
- stopPresence();writePresence();nmPresenceTimer=setInterval(writePresence,1200);
+ if(nmPresenceTimer)clearInterval(nmPresenceTimer);
  if(window._nmRemoteUnsub)window._nmRemoteUnsub();
+ writePresence();nmPresenceTimer=setInterval(writePresence,1200);
  window._nmRemoteUnsub=nmDb.collection('presence').onSnapshot(snap=>window.updateRemotePlayers(snap),e=>console.warn('Multiplayer:',e));
 };
 window.stopPresence=function(){if(nmPresenceTimer)clearInterval(nmPresenceTimer);nmPresenceTimer=null;if(window._nmRemoteUnsub){window._nmRemoteUnsub();window._nmRemoteUnsub=null}window.clearRemotePlayers();if(nmAuth.currentUser)nmDb.collection('presence').doc(nmAuth.currentUser.uid).delete().catch(()=>{})};
