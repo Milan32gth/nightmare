@@ -175,6 +175,7 @@ function speedrunBoardRender(){let board=[];try{board=JSON.parse(localStorage.ge
 function speedrunFinish(won){if(!speedrunActive)return;speedrunUpdate();speedrunActive=false;speedrunStopClock();if(won){let scores=[];try{scores=JSON.parse(localStorage.getItem('nm_speedrun_scores')||'[]')}catch(e){}scores.push({name:user||'Spieler',time:speedrunElapsed,at:Date.now()});scores.sort((a,b)=>a.time-b.time);localStorage.setItem('nm_speedrun_scores',JSON.stringify(scores.slice(0,50)));alert('SPEEDRUN GESCHAFFT!\nZeit: '+speedrunFormat(speedrunElapsed));}else{speedrunElapsed=0;alert('SPEEDRUN GESCHEITERT!\nDu bist gestorben. Dein gesamter Lauf wurde zurückgesetzt.')}$('speedrunChoice').checked=false;speedrunBoardRender()}
 function toggleSpeedrunChoice(){speedrunActive=$('speedrunChoice').checked;speedrunLevel=0;speedrunElapsed=0;speedrunStopClock();speedrunBoardRender()}
 function speedrunBegin(){speedrunActive=true;speedrunLevel=0;speedrunStartClock()}
+function speedrunNext(){if(!speedrunActive)return;speedrunLevel++;if(speedrunLevel>=10){speedrunFinish(true);$('deathScreen').classList.add('hidden');$('game').style.display='none';$('lobby').classList.remove('hidden');return}start(speedrunLevel)}
 
 function nmApplyBan(reason){
  nmPendingBan=null;
