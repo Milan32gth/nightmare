@@ -105,7 +105,9 @@ service cloud.firestore {
           && resource.data.memberUids is list
           && request.auth.uid in resource.data.memberUids;
       }
-      allow get, list: if isAdmin() || isParticipant();
+      allow get: if isAdmin() || isParticipant()
+        || (signedIn() && !exists(/databases/$(database)/documents/chatThreads/$(threadId)));
+      allow list: if isAdmin() || isParticipant();
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['memberUids','memberNames','createdAt','updatedAt','lastMessage'])
         && request.resource.data.memberUids is list
