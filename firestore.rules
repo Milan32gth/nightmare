@@ -6,8 +6,12 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return signedIn()
-        && request.auth.token.email == 'admin1@nightmare-game.com';
+      return signedIn() && request.auth.token.email == 'admin1@nightmare-game.com';
+    }
+
+    function canChat(a, b) {
+      return !exists(/databases/$(database)/documents/users/$(a)/blocked/$(b))
+        && !exists(/databases/$(database)/documents/users/$(b)/blocked/$(a));
     }
 
     match /users/{uid} {
@@ -19,38 +23,39 @@ service cloud.firestore {
         && request.resource.data.banned == false
         && request.resource.data.reason == ''
         && (
-          (request.auth.token.email == 'admin1@nightmare-game.com'
-            && request.resource.data.username == 'admin1')
-          ||
-          (request.auth.token.email != 'admin1@nightmare-game.com'
-            && request.resource.data.username != 'admin1')
+          (isAdmin() && request.resource.data.username == 'admin1')
+          || (!isAdmin() && request.resource.data.username != 'admin1')
         );
 
-      allow read: if signedIn()
-        && (request.auth.uid == uid || isAdmin());
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
 
-      // Admin darf nur Bannstatus und Bann-Grund anderer Accounts ändern.
-      // Benutzername und Erstellungsdatum bleiben unveränderlich.
-      allow update: if signedIn()
-        && request.auth.token.email == 'admin1@nightmare-game.com'
+      allow update: if isAdmin()
         && resource.data.username is string
         && resource.data.username != 'admin1'
         && request.resource.data.username == resource.data.username
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['banned', 'reason'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['banned', 'reason'])
         && request.resource.data.banned is bool
         && request.resource.data.reason is string;
 
-      allow delete: if isAdmin()
-        && resource.data.username != 'admin1';
+      allow delete: if isAdmin() && resource.data.username != 'admin1';
+
+      // Jeder Spieler kann seine eigene Blockliste verwalten.
+      match /blocked/{blockedUid} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn()
+          && request.auth.uid == uid
+          && blockedUid != uid
+          && request.resource.data.keys().hasOnly(['uid', 'username', 'createdAt'])
+          && request.resource.data.uid == blockedUid
+          && request.resource.data.username is string
+          && request.resource.data.createdAt == request.time;
+        allow delete: if signedIn() && request.auth.uid == uid;
+        allow update: if false;
+      }
     }
 
     match /speedrunScores/{uid} {
-      // Jeder angemeldete Spieler darf die globale Rangliste lesen.
       allow read: if signedIn();
-
-      // Spieler dürfen nur ihre eigene Bestzeit speichern.
-      // Der Benutzername muss mit dem zentralen Profil übereinstimmen.
       allow create: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['username', 'timeMs', 'updatedAt'])
@@ -60,8 +65,6 @@ service cloud.firestore {
         && request.resource.data.timeMs > 0
         && request.resource.data.timeMs < 86400000
         && request.resource.data.updatedAt == request.time;
-
-      // Eine gespeicherte Bestzeit darf nur verbessert werden.
       allow update: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['username', 'timeMs', 'updatedAt'])
@@ -71,64 +74,68 @@ service cloud.firestore {
         && request.resource.data.timeMs > 0
         && request.resource.data.timeMs < resource.data.timeMs
         && request.resource.data.updatedAt == request.time;
-
       allow delete: if isAdmin();
     }
 
-    // Öffentliche Spielerliste enthält ausschließlich Benutzernamen.
     match /publicPlayers/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['username', 'updatedAt'])
         && request.resource.data.username is string
-        && request.resource.data.username.matches('^[A-Za-z0-9_]{3,18}
-      allow create, update: if signedIn()
-        && request.auth.uid == uid
-        && request.resource.data.username is string;
-
-      allow read: if signedIn();
-
-      allow delete: if signedIn()
-        && (request.auth.uid == uid || isAdmin());
-    }
-  }
-})
+        && request.resource.data.username.matches('^[A-Za-z0-9_]{3,18}$')
         && request.resource.data.updatedAt == request.time;
       allow delete: if isAdmin() && uid != request.auth.uid;
     }
 
-    // Private Chats: nur die beiden Teilnehmer oder admin1 dürfen lesen.
     match /chatThreads/{threadId} {
       function isParticipant() {
         return signedIn()
           && resource.data.memberUids is list
+          && resource.data.memberUids.size() == 2
           && request.auth.uid in resource.data.memberUids;
       }
+      function threadIsNotBlocked() {
+        return resource.data.memberUids is list
+          && resource.data.memberUids.size() == 2
+          && canChat(resource.data.memberUids[0], resource.data.memberUids[1]);
+      }
+
       allow get: if isAdmin() || isParticipant()
         || (signedIn() && !exists(/databases/$(database)/documents/chatThreads/$(threadId)));
       allow list: if isAdmin() || isParticipant();
+
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['memberUids','memberNames','createdAt','updatedAt','lastMessage'])
+        && request.resource.data.keys().hasOnly(['memberUids', 'memberNames', 'createdAt', 'updatedAt', 'lastMessage'])
         && request.resource.data.memberUids is list
         && request.resource.data.memberUids.size() == 2
         && request.auth.uid in request.resource.data.memberUids
+        && request.resource.data.memberUids[0] != request.resource.data.memberUids[1]
+        && canChat(request.resource.data.memberUids[0], request.resource.data.memberUids[1])
         && request.resource.data.memberNames is list
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
-      allow update: if isAdmin() || (isParticipant()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','updatedAt'])
-        && request.resource.data.updatedAt == request.time);
+
+      allow update: if isParticipant()
+        && threadIsNotBlocked()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time;
       allow delete: if isAdmin();
 
       match /messages/{messageId} {
-        function threadParticipant() {
-          return signedIn()
-            && request.auth.uid in get(/databases/$(database)/documents/chatThreads/$(threadId)).data.memberUids;
+        function messageThread() {
+          return get(/databases/$(database)/documents/chatThreads/$(threadId)).data;
         }
-        allow read: if isAdmin() || threadParticipant();
-        allow create: if threadParticipant()
-          && request.resource.data.keys().hasOnly(['text','senderUid','senderName','createdAt'])
+        function canReadThread() {
+          return signedIn()
+            && request.auth.uid in messageThread().memberUids
+            && canChat(messageThread().memberUids[0], messageThread().memberUids[1]);
+        }
+        allow read: if isAdmin() || canReadThread();
+        allow create: if signedIn()
+          && request.auth.uid in messageThread().memberUids
+          && canChat(messageThread().memberUids[0], messageThread().memberUids[1])
+          && request.resource.data.keys().hasOnly(['text', 'senderUid', 'senderName', 'createdAt'])
           && request.resource.data.senderUid == request.auth.uid
           && request.resource.data.senderName is string
           && request.resource.data.text is string
@@ -143,11 +150,8 @@ service cloud.firestore {
       allow create, update: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.username is string;
-
       allow read: if signedIn();
-
-      allow delete: if signedIn()
-        && (request.auth.uid == uid || isAdmin());
+      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
     }
   }
 }
