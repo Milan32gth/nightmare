@@ -245,12 +245,12 @@ function nmWatchOwnProfile(uid){
   if(!doc.exists){nmApplyBan('Dein Konto wurde vom Administrator entfernt.');return}
   nmProfile=doc.data();
   if(nmProfile.banned&&user.toLowerCase()!=='admin1'){
-   const reason=nmProfile.reason||'Nicht angegeben';
-   if($('game').style.display==='block'&&!gameOver){
-    nmPendingBan={reason};
-    $('status').textContent='Dein Konto wurde gesperrt. Du kannst dieses Level noch beenden.';
-   }else nmApplyBan(reason);
-  }else if(!nmProfile.banned)nmPendingBan=null;
+   // Sofortige Kontosperre: nicht bis zum Levelende warten.
+   nmPendingBan=null;
+   nmApplyBan(nmProfile.reason||'Nicht angegeben');
+  }else if(!nmProfile.banned){
+   nmPendingBan=null;
+  }
  },err=>console.warn('Account-Liveprüfung:',err));
 }
 function nmError(e){const map={"auth/email-already-in-use":"Dieser Benutzername ist bereits vergeben.","auth/invalid-email":"Ungültiger Benutzername.","auth/weak-password":"Das Passwort muss mindestens 6 Zeichen haben.","auth/user-not-found":"Benutzername oder Passwort falsch.","auth/wrong-password":"Benutzername oder Passwort falsch.","auth/invalid-credential":"Benutzername oder Passwort falsch.","auth/too-many-requests":"Zu viele Versuche. Bitte später erneut versuchen.","permission-denied":"Firebase-Zugriff verweigert. Prüfe die Firestore-Regeln."};return map[e.code]||("Fehler: "+e.message)}
