@@ -59,7 +59,7 @@ function inspectAccount(n){selectedAccount=n;renderUsers()}
 function removePlayer(n){if(user!=='admin1'||n==='admin1')return;if(!confirm('Account "'+n+'" wirklich dauerhaft entfernen?'))return;let u=getUsers();if(!u[n])return;u=Object.fromEntries(Object.entries(u).filter(([key])=>key!==n));putUsers(u);localStorage.removeItem('nm_presence_'+encodeURIComponent(n));if(selectedAccount===n)selectedAccount='';renderUsers()}
 function renderUsers(){
  const box=$('users');if(!box)return;box.innerHTML='';
- const docs=Array.isArray(window._nmAdminUsersCache)?window._nmAdminUsersCache:[];
+ const docs=Array.isArray(window._nmAdminMergedAccounts)?window._nmAdminMergedAccounts:(Array.isArray(window._nmAdminUsersCache)?window._nmAdminUsersCache:[]);
  const accounts=new Map();
  docs.forEach(d=>{const uid=String(d.id||d.uid||'');if(!uid)return;const old=accounts.get(uid)||{};accounts.set(uid,{...d,...old,id:uid})});
  const local=getUsers();
@@ -82,7 +82,7 @@ function renderUsers(){
   const inspect=document.createElement('button');inspect.className='alt';inspect.textContent='Live ansehen';inspect.onclick=()=>{selectedAccount=name;const detail=$('accountLive');if(detail)detail.innerHTML='<h3>Live-Beobachtung: '+escapeHtml(name)+'</h3><div class="liveLine">'+(online?'● ONLINE':'○ OFFLINE')+'</div>'};actions.append(inspect);
   if(uid&&!protectedAdmin){
    const ban=document.createElement('button');ban.textContent=account.banned?'Entbannen':'Bannen';
-   ban.onclick=async()=>{if(!nmAuth.currentUser||user!=='admin1'){alert('Nur admin1 darf Konten verwalten.');return}try{let patch;if(account.banned){patch={banned:false,reason:'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()}}else{const reason=prompt('Banngrund für '+name+':');if(reason===null)return;patch={banned:true,reason:reason.trim()||'Kein Grund angegeben',updatedAt:firebase.firestore.FieldValue.serverTimestamp()}}await nmDb.collection('users').doc(uid).set({...patch,username:account.username||account.name||name},{merge:true});if(window._nmAdminUsersCache){const ix=window._nmAdminUsersCache.findIndex(x=>x.id===uid);if(ix>=0)window._nmAdminUsersCache[ix]={...window._nmAdminUsersCache[ix],...patch};else window._nmAdminUsersCache.push({id:uid,username:name,...patch});window.renderUsers()}}catch(e){$('accountSummary').textContent='Bann fehlgeschlagen: '+nmError(e)}};actions.append(ban);
+   ban.onclick=async()=>{if(!nmAuth.currentUser||user!=='admin1'){alert('Nur admin1 darf Konten verwalten.');return}try{let patch;if(account.banned){patch={banned:false,reason:'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()}}else{const reason=prompt('Banngrund für '+name+':');if(reason===null)return;patch={banned:true,reason:reason.trim()||'Kein Grund angegeben',updatedAt:firebase.firestore.FieldValue.serverTimestamp()}}await nmDb.collection('users').doc(uid).set({...patch,username:account.username||account.name||name},{merge:true});if(window._nmAdminUsersCache){const ix=window._nmAdminUsersCache.findIndex(x=>x.id===uid);if(ix>=0)window._nmAdminUsersCache[ix]={...window._nmAdminUsersCache[ix],...patch};else window._nmAdminUsersCache.push({id:uid,username:name,...patch});window._nmAdminMergeAccounts()}}catch(e){$('accountSummary').textContent='Bann fehlgeschlagen: '+nmError(e)}};actions.append(ban);
    const remove=document.createElement('button');remove.className='alt';remove.textContent='Profil löschen';remove.onclick=async()=>{if(!confirm('Spielprofil von '+name+' löschen? Das Firebase-Login-Konto wird NICHT gelöscht.'))return;try{await nmDb.collection('users').doc(uid).delete();await nmDb.collection('publicPlayers').doc(uid).delete().catch(()=>{});delete window._nmAdminPresenceCache[uid]}catch(e){$('accountSummary').textContent='Löschen fehlgeschlagen: '+nmError(e)}};actions.append(remove);
   }
   line.append(label,actions);box.append(line);
@@ -456,16 +456,17 @@ window.closeChat=function(){
 
 window._nmAdminUsersCache=[];
 window._nmAdminPublicCache=[];
+window._nmAdminMergedAccounts=[];
 window._nmAdminPresenceCache={};
 window._nmAdminUnsubUsers=null;
 window._nmAdminUnsubPublic=null;
 window._nmAdminUnsubPresence=null;
 window._nmAdminMergeAccounts=function(){
  const merged=new Map();
- (window._nmAdminUsersCache||[]).forEach(d=>merged.set(d.id,{...d}));
- (window._nmAdminPublicCache||[]).forEach(d=>{const prev=merged.get(d.id)||{};merged.set(d.id,{...d,...prev,id:d.id,username:prev.username||d.username||'Unbekannt',banned:!!prev.banned,reason:prev.reason||''})});
- window._nmAdminUsersCache=Array.from(merged.values());
- window.renderUsers();
+ (window._nmAdminUsersCache||[]).forEach(d=>{if(d&&d.id)merged.set(String(d.id),{...d,id:String(d.id)})});
+ (window._nmAdminPublicCache||[]).forEach(d=>{if(!d||!d.id)return;const id=String(d.id),prev=merged.get(id)||{};merged.set(id,{...d,...prev,id,username:prev.username||d.username||'Unbekannt',banned:!!prev.banned,reason:prev.reason||''})});
+ window._nmAdminMergedAccounts=Array.from(merged.values());
+ if(typeof window.renderUsers==='function')window.renderUsers();
 };
 window.adminOpen=async function(){
  if(user!=='admin1'||!nmAuth.currentUser)return;
