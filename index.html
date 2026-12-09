@@ -536,7 +536,7 @@ window.renderUsers=async function(){
  try{
   if(user!=='admin1'||$('admin').classList.contains('hidden'))return;
   const pres=window._nmAdminPresenceCache||{};
-  const docs=(window._nmAdminUsersCache||[]).slice();
+  const docs=(window._nmAdminMergedAccounts&&window._nmAdminMergedAccounts.length?window._nmAdminMergedAccounts:(window._nmAdminUsersCache||[])).slice();
   docs.sort((a,b)=>(a.username||'').localeCompare(b.username||''));
   $('accountSummary').textContent='Zentrale Accounts: '+docs.length+' · Aktualisiert: '+new Date().toLocaleTimeString();
   const frag=document.createDocumentFragment();
