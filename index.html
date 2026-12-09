@@ -430,24 +430,38 @@ window.closeChat=function(){
 window._nmAdminUsersCache=[];
 window._nmAdminPresenceCache={};
 window._nmAdminUnsubUsers=null;
+window._nmAdminUnsubPublic=null;
 window._nmAdminUnsubPresence=null;
+window._nmAdminMergeAccounts=function(){
+ const merged=new Map();
+ (window._nmAdminUsersCache||[]).forEach(d=>merged.set(d.id,{...d}));
+ (window._nmAdminPublicCache||[]).forEach(d=>{const prev=merged.get(d.id)||{};merged.set(d.id,{...d,...prev,id:d.id,username:prev.username||d.username||'Unbekannt',banned:!!prev.banned,reason:prev.reason||''})});
+ window._nmAdminUsersCache=Array.from(merged.values());
+ window.renderUsers();
+};
 window.adminOpen=async function(){
  if(user!=='admin1'||!nmAuth.currentUser)return;
  $('admin').classList.remove('hidden');
  if(window._nmAdminUnsubUsers)window._nmAdminUnsubUsers();
+ if(window._nmAdminUnsubPublic)window._nmAdminUnsubPublic();
  if(window._nmAdminUnsubPresence)window._nmAdminUnsubPresence();
  window._nmAdminUnsubUsers=nmDb.collection('users').onSnapshot(snap=>{
   window._nmAdminUsersCache=snap.docs.map(d=>({id:d.id,...d.data()}));
-  window.renderUsers();
- },err=>{$('accountSummary').textContent=nmError(err)});
+  window._nmAdminMergeAccounts();
+ },err=>{$('accountSummary').textContent='Benutzerprofile: '+nmError(err)});
+ window._nmAdminUnsubPublic=nmDb.collection('publicPlayers').onSnapshot(snap=>{
+  window._nmAdminPublicCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+  window._nmAdminMergeAccounts();
+ },err=>{$('accountSummary').textContent='Öffentliche Spielerliste: '+nmError(err)});
  window._nmAdminUnsubPresence=nmDb.collection('presence').onSnapshot(snap=>{
   const cache={};snap.forEach(d=>cache[d.id]=d.data());
   window._nmAdminPresenceCache=cache;
   window.renderUsers();
- },err=>{$('accountSummary').textContent=nmError(err)});
+ },err=>{$('accountSummary').textContent='Online-Status: '+nmError(err)});
 };
 window.adminCloseLive=function(){
  if(window._nmAdminUnsubUsers){window._nmAdminUnsubUsers();window._nmAdminUnsubUsers=null}
+ if(window._nmAdminUnsubPublic){window._nmAdminUnsubPublic();window._nmAdminUnsubPublic=null}
  if(window._nmAdminUnsubPresence){window._nmAdminUnsubPresence();window._nmAdminUnsubPresence=null}
 };
 window._nmRemotePlayers={};
