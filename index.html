@@ -57,11 +57,32 @@ function startPresence(){stopPresence();writePresence();presenceTimer=setInterva
 function stopPresence(){if(presenceTimer)clearInterval(presenceTimer);presenceTimer=null;if(user)localStorage.removeItem('nm_presence_'+encodeURIComponent(user))}
 function inspectAccount(n){selectedAccount=n;renderUsers()}
 function removePlayer(n){if(user!=='admin1'||n==='admin1')return;if(!confirm('Account "'+n+'" wirklich dauerhaft entfernen?'))return;let u=getUsers();if(!u[n])return;u=Object.fromEntries(Object.entries(u).filter(([key])=>key!==n));putUsers(u);localStorage.removeItem('nm_presence_'+encodeURIComponent(n));if(selectedAccount===n)selectedAccount='';renderUsers()}
-function renderUsers(){let u=getUsers(),box=$('users');box.innerHTML='';let names=Object.keys(u).sort((a,b)=>a.localeCompare(b));$('accountSummary').textContent='Gespeicherte Accounts auf diesem Browser: '+names.length+' · Aktualisiert: '+new Date().toLocaleTimeString();if(!names.length)box.textContent='Noch keine Accounts vorhanden.';
-names.forEach(n=>{let p=getPresence(n),online=!!(p&&Date.now()-p.ts<5000),line=document.createElement('div');line.className='adminrow';let label=document.createElement('span');label.textContent=n+' · '+(u[n].banned?'GEBANNT':'Nicht gebannt')+(n==='admin1'?' · Geschützt':'');let actions=document.createElement('div');actions.className='accountActions';let status=document.createElement('span');status.className=online?'online':'offline';status.textContent=online?'● ONLINE':'○ OFFLINE';actions.append(status);let inspect=document.createElement('button');inspect.className='alt';inspect.textContent='Live ansehen';inspect.onclick=()=>inspectAccount(n);actions.append(inspect);if(n!=='admin1'){let ban=document.createElement('button');ban.textContent=u[n].banned?'Entbannen':'Bannen';ban.onclick=()=>{let fresh=getUsers();if(!fresh[n])return;if(fresh[n].banned){fresh[n].banned=false;fresh[n].reason=''}else{let reason=prompt('Banngrund für '+n+':');if(reason===null)return;fresh[n].banned=true;fresh[n].reason=reason.trim()||'Kein Grund angegeben'}putUsers(fresh);renderUsers()};actions.append(ban);let remove=document.createElement('button');remove.className='alt';remove.textContent='Löschen';remove.onclick=()=>removePlayer(n);actions.append(remove)}line.append(label,actions);box.append(line)});
-let detail=$('accountLive');if(!selectedAccount||!u[selectedAccount]){detail.innerHTML='<h3>Live-Beobachtung</h3><div class="liveLine">Wähle einen Account aus, um seinen aktuellen Spielstatus zu sehen.</div>';return}
-let p=getPresence(selectedAccount),online=!!(p&&Date.now()-p.ts<5000);detail.innerHTML='<h3>Live-Beobachtung: '+escapeHtml(selectedAccount)+'</h3><div class="liveLine '+(online?'online':'offline')+'">'+(online?'● ONLINE':'○ OFFLINE')+'</div>';
-if(online){let rows=[['Status',p.game?'Spielt gerade':'Im Menü'],['Welt',p.world],['Position','X: '+p.x+' · Z: '+p.z],['Monsterabstand',p.game?p.distance+' m':'–'],['Versteckt',p.hidden?'Ja':'Nein'],['Schlüssel',p.hasKey?'Gefunden':'Noch nicht gefunden']];rows.forEach(([k,v])=>{let d=document.createElement('div');d.className='liveLine';d.textContent=k+': '+v;detail.append(d)})}else{let d=document.createElement('div');d.className='liveLine';d.textContent='Keine aktuelle Verbindung. Zuletzt gesehen: '+(p?new Date(p.ts).toLocaleTimeString():'Noch nie');detail.append(d)}}
+function renderUsers(){
+ const box=$('users');if(!box)return;box.innerHTML='';
+ const docs=Array.isArray(window._nmAdminUsersCache)?window._nmAdminUsersCache:[];
+ const byName={};docs.forEach(d=>{const name=String(d.username||d.name||'').trim();if(name)byName[name]={...d,uid:d.id}});
+ const local=getUsers();Object.keys(local).forEach(n=>{if(!byName[n])byName[n]={...local[n],uid:null,username:n,legacy:true}});
+ const names=Object.keys(byName).sort((a,b)=>a.localeCompare(b));
+ $('accountSummary').textContent='Firebase-Konten: '+docs.length+' · eindeutige Namen: '+names.length+' · Aktualisiert: '+new Date().toLocaleTimeString();
+ if(!names.length){box.textContent='Keine Konten gefunden. Prüfe die Leserechte der Firestore-Sammlung users.'}
+ names.forEach(n=>{
+  const account=byName[n],uid=account.uid,p=uid&&window._nmAdminPresenceCache?window._nmAdminPresenceCache[uid]:getPresence(n);
+  const online=!!(p&&(p.ts&&p.ts.toDate?p.ts.toDate().getTime():p.ts||0)>Date.now()-15000);
+  const line=document.createElement('div');line.className='adminrow';
+  const label=document.createElement('span');label.textContent=n+' · '+(account.banned?'GEBANNT':'Nicht gebannt')+(n.toLowerCase()==='admin1'?' · Geschützt':'');
+  const actions=document.createElement('div');actions.className='accountActions';
+  const status=document.createElement('span');status.className=online?'online':'offline';status.textContent=online?'● ONLINE':'○ OFFLINE';actions.append(status);
+  const inspect=document.createElement('button');inspect.className='alt';inspect.textContent='Live ansehen';inspect.onclick=()=>{selectedAccount=n;const detail=$('accountLive');if(detail)detail.innerHTML='<h3>Live-Beobachtung: '+escapeHtml(n)+'</h3><div class="liveLine">'+(online?'● ONLINE':'○ OFFLINE')+'</div>';};actions.append(inspect);
+  if(n.toLowerCase()!=='admin1'&&uid){
+   const ban=document.createElement('button');ban.textContent=account.banned?'Entbannen':'Bannen';
+   ban.onclick=async()=>{try{let patch;if(account.banned){patch={banned:false,reason:''}}else{const reason=prompt('Banngrund für '+n+':');if(reason===null)return;patch={banned:true,reason:reason.trim()||'Kein Grund angegeben'}}await nmDb.collection('users').doc(uid).update(patch)}catch(e){$('accountSummary').textContent='Bann fehlgeschlagen: '+nmError(e)}};
+   actions.append(ban);
+   const remove=document.createElement('button');remove.className='alt';remove.textContent='Profil löschen';remove.onclick=async()=>{if(!confirm('Nur das Spielprofil von '+n+' löschen? Das Firebase-Login-Konto bleibt bestehen.'))return;try{await nmDb.collection('users').doc(uid).delete();await nmDb.collection('publicPlayers').doc(uid).delete().catch(()=>{})}catch(e){$('accountSummary').textContent='Löschen fehlgeschlagen: '+nmError(e)}};actions.append(remove);
+  }
+  line.append(label,actions);box.append(line);
+ });
+ const detail=$('accountLive');if(detail&&!selectedAccount)detail.innerHTML='<h3>Live-Beobachtung</h3><div class="liveLine">Wähle einen Account aus, um seinen aktuellen Spielstatus zu sehen.</div>';
+}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 window.addEventListener('storage',e=>{if(e.key==='nm_users'){let u=getUsers();if(user&&!u[user]){logout();return}enforceLiveBan();if(!$('admin').classList.contains('hidden'))renderUsers()}if(e.key&&e.key.startsWith('nm_presence_')&&!$('admin').classList.contains('hidden'))renderUsers()});
 function initAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){$('status').textContent='Audio wird von diesem Browser nicht unterstützt.'}}
