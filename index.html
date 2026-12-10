@@ -155,8 +155,13 @@ function init3D(w){
  // Exit gate and door.
  const exitGroup=new T.Group();exitGroup.position.set(0,0,-122);threeWorldGroup.add(exitGroup);
  for(let x of [-1.6,1.6])box(exitGroup,x,1.9,0,.25,3.8,.35,trim);box(exitGroup,0,3.8,0,3.4,.3,.4,trim);box(exitGroup,0,1.75,-.12,2.8,3.5,.18,mat(0x25212a,.6,.25));threeDoor=exitGroup;
- // Key pickup.
- threeKey=new T.Group();window.nmKeyX=(Math.random()*10)-5;window.nmKeyZ=-28-Math.random()*62;threeKey.position.set(window.nmKeyX,1.05,window.nmKeyZ);threeWorldGroup.add(threeKey);
+ // Key pickup: choose a clear floor position, never inside furniture or walls.
+ const keySpotIsClear=(x,z)=>{let blocked=false;threeWorldGroup.updateMatrixWorld(true);threeWorldGroup.traverse(o=>{if(blocked||!o.isMesh||!o.userData.solid)return;const b=new T.Box3().setFromObject(o);if(b.max.y<.08||b.min.y>2.65)return;if(x+.85>b.min.x&&x-.85<b.max.x&&z+.85>b.min.z&&z-.85<b.max.z)blocked=true});return !blocked};
+ let keySpot=null;
+ for(let attempt=0;attempt<180;attempt++){const x=(Math.random()*10)-5,z=-28-Math.random()*62;if(keySpotIsClear(x,z)){keySpot={x,z};break}}
+ if(!keySpot){for(let z=-30;z>=-105&&!keySpot;z-=3)for(let x=-6;x<=6&&!keySpot;x+=2)if(keySpotIsClear(x,z))keySpot={x,z}}
+ if(!keySpot)keySpot={x:0,z:-35};
+ threeKey=new T.Group();window.nmKeyX=keySpot.x;window.nmKeyZ=keySpot.z;threeKey.position.set(window.nmKeyX,1.05,window.nmKeyZ);threeWorldGroup.add(threeKey);
  const keyGold=new T.MeshStandardMaterial({color:0xffd34d,metalness:.78,roughness:.2,emissive:0xffa900,emissiveIntensity:1.35});
  const keyBeam=new T.Mesh(new T.CylinderGeometry(.08,.72,5.2,16,1,true),new T.MeshBasicMaterial({color:0xffc52e,transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide}));add(threeKey,keyBeam,0,2.1,0);
  add(threeKey,new T.Mesh(new T.TorusGeometry(.34,.095,12,28),keyGold),0,.15,0);
