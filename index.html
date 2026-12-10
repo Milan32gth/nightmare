@@ -233,15 +233,16 @@ function init3D(w){
  for(let i=1;i<monsterCount;i++){let extra=threeMonster.clone(true);extra.position.set(-9+i*7,0,-34-i*9);threeWorldGroup.add(extra);threeMonsters.push(extra)}
  monsterWorldX=-9;monsterWorldZ=-34;cameraYaw=0;
  threeFrameId&&cancelAnimationFrame(threeFrameId);
+ const monsterSightRay=new T.Raycaster();
+ function monsterCanSee(actor){if(hiddenNow||$('scene').classList.contains('blackout'))return false;const origin=new T.Vector3(actor.position.x,2.4,actor.position.z),target=new T.Vector3(playerPosX,1.35,playerPosY),direction=target.clone().sub(origin),rayLength=direction.length();if(rayLength>27)return false;direction.normalize();monsterSightRay.set(origin,direction);return !monsterSightRay.intersectObjects(threeWorldGroup.children,true).some(hit=>hit.object.userData.solid&&hit.distance<rayLength-.85)}
  function frame(){
   threeFrameId=requestAnimationFrame(frame);let dt=Math.min(threeClock.getDelta(),.05),t=threeClock.elapsedTime;
-  const playerDistance=Math.hypot(playerPosX-monsterWorldX,playerPosY-monsterWorldZ);
-  const playerVisible=!hiddenNow&&playerDistance<27&&!$('scene').classList.contains('blackout');
+  const playerVisible=monsterCanSee(threeMonster);
   if(playerVisible){monsterLastSeenX=playerPosX;monsterLastSeenZ=playerPosY;if(!nmMonsterWasVisible)nmMonsterSearchUntil=t+7;nmMonsterWasVisible=true}else if(nmMonsterWasVisible){nmMonsterSearchUntil=t+10;nmMonsterWasVisible=false}
   let nearest=Infinity;
   threeMonsters.forEach((actor,i)=>{
    const axp=playerPosX-actor.position.x,azp=playerPosY-actor.position.z,distToPlayer=Math.hypot(axp,azp);
-   const seesPlayer=!hiddenNow&&distToPlayer<27&&!$('scene').classList.contains('blackout');
+   const seesPlayer=monsterCanSee(actor);
    if(seesPlayer){monsterLastSeenX=playerPosX;monsterLastSeenZ=playerPosY}
    let tx,tz;
    if(seesPlayer){tx=playerPosX;tz=playerPosY;actor.userData.searchX=tx;actor.userData.searchZ=tz}
