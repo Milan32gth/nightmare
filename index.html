@@ -559,8 +559,10 @@ function stopGame(){stopAtmosphere();if(speedrunActive&&!gameOver){if(typeof nmM
   if(!('speechSynthesis' in window))return null;
   const voices=window.speechSynthesis.getVoices()||[];
   const german=voices.filter(v=>(v.lang||'').toLowerCase().startsWith('de'));
-  const maleNames=/conrad|stefan|markus|daniel|hans|thomas|bernd|helmut|jonas| männ|male|google deutsch/i;
-  return german.find(v=>maleNames.test(v.name))||voices.find(v=>maleNames.test(v.name))||german[0]||null;
+  // Nur bekannte männliche Stimmen bevorzugen. Keine pauschale Google-Deutsch-Auswahl,
+  // da diese auf Android häufig weiblich klingt.
+  const maleNames=/conrad|stefan|markus|daniel|hans|thomas|bernd|helmut|jonas|male|männlich|de-de-(standard|wavenet|neural2)-b\b/i;
+  return german.find(v=>maleNames.test(v.name+' '+v.voiceURI))||null;
  }
  function speak(){
   if(!voice)return;
@@ -568,9 +570,9 @@ function stopGame(){stopAtmosphere();if(speedrunActive&&!gameOver){if(typeof nmM
   try{
    window.speechSynthesis.cancel();
    const utter=new SpeechSynthesisUtterance(steps[index].title+'. '+steps[index].text);
-   utter.lang='de-DE';utter.rate=.9;utter.pitch=.76;
+   utter.lang='de-DE';utter.rate=.88;utter.pitch=.42;
    selectedVoice=chooseMaleGermanVoice();
-   if(selectedVoice)utter.voice=selectedVoice;
+   if(selectedVoice){utter.voice=selectedVoice;utter.pitch=.82;} // echte männliche Systemstimme hat Vorrang
    utter.onerror=()=>{el('tutorialVoice').textContent='Vorleser nicht verfügbar';};
    window.speechSynthesis.speak(utter);
   }catch(e){el('tutorialVoice').textContent='Vorleser nicht verfügbar';}
@@ -613,7 +615,7 @@ function stopGame(){stopAtmosphere();if(speedrunActive&&!gameOver){if(typeof nmM
   }
   const pointer=el('tutorialPointer');pointer.style.left=s.target==='registerButton'?'calc(72% - 8px)':s.target==='username'?'calc(36% - 8px)':s.target==='password'?'calc(36% - 8px)':s.target==='create'?'calc(38% - 8px)':s.target==='loginButton'?'calc(35% - 8px)':'calc(50% + 110px)';
   pointer.style.top=s.target==='registerButton'?'76%':s.target==='username'?'58%':s.target==='password'?'67%':s.target==='create'?'77%':s.target==='loginButton'?'78%':'18%';
-  el('tutorialVoice').textContent=voice?'🔊 Männlicher Sprecher: AN':'🔇 Sprecher: AUS';
+  el('tutorialVoice').textContent=voice?(selectedVoice?'🔊 Männliche Stimme: '+selectedVoice.name:'🔊 Tiefe Männerstimme: AN'):'🔇 Sprecher: AUS';
   speak();
  }
  window.openLoginTutorial=function(){index=0;el('loginTutorial').classList.remove('hidden');el('loginTutorial').style.display='flex';render();};
