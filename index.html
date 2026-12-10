@@ -202,10 +202,11 @@ function scareSound(){if(!soundOn||!audio)return;let now=audio.currentTime;for(l
 function ambience(){if(!soundOn||!audio)return;tone(42,2.4,'sine',.025);tone(55,2,'triangle',.018,.15)}
 function startHorrorMusic(){
  if(!soundOn||!audio||horrorMusicGain)return;
+ if(audio.state==='suspended'){audio.resume().then(()=>{if(!horrorMusicGain)startHorrorMusic()}).catch(e=>console.warn('Audio konnte nicht aktiviert werden:',e));return}
  try{
-  const now=audio.currentTime,master=audio.createGain();master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(.105,now+3);master.connect(audio.destination);horrorMusicGain=master;
-  const low=audio.createBiquadFilter();low.type='lowpass';low.frequency.value=310;low.Q.value=.8;low.connect(master);
-  [[38,'sine',.42],[57,'triangle',.19],[76.2,'sine',.10]].forEach(([f,type,v])=>{const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(low);o.start();horrorMusicNodes.push(o,g)});
+  const now=audio.currentTime,master=audio.createGain();master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(.24,now+2);master.connect(audio.destination);horrorMusicGain=master;
+  const low=audio.createBiquadFilter();low.type='lowpass';low.frequency.value=420;low.Q.value=.8;low.connect(master);
+  [[55,'sine',.58],[82.4,'triangle',.32],[110,'sine',.18]].forEach(([f,type,v])=>{const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(low);o.start();horrorMusicNodes.push(o,g)});
   const wind=audio.createBiquadFilter();wind.type='bandpass';wind.frequency.value=185;wind.Q.value=.45;const noiseGain=audio.createGain();noiseGain.gain.value=.018;const buffer=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.35;const noise=audio.createBufferSource();noise.buffer=buffer;noise.loop=true;noise.connect(wind);wind.connect(noiseGain);noiseGain.connect(master);noise.start();horrorMusicNodes.push(noise,wind,noiseGain,low);
   horrorMusicTimer=setInterval(()=>{if(!audio||!horrorMusicGain||gameOver)return;const o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();o.type='sine';o.frequency.setValueAtTime([110,116.5,98,130.8][Math.floor(Math.random()*4)],audio.currentTime);o.frequency.exponentialRampToValueAtTime( o.frequency.value*.72,audio.currentTime+3.8);f.type='lowpass';f.frequency.value=520;g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.035,audio.currentTime+.8);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+4.2);o.connect(f);f.connect(g);g.connect(master);o.start();o.stop(audio.currentTime+4.3);setTimeout(()=>{try{o.disconnect();f.disconnect();g.disconnect()}catch(e){}},4700)},6200);
  }catch(e){console.warn('Horrormusik konnte nicht gestartet werden:',e)}
