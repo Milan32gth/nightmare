@@ -94,9 +94,10 @@
 #loadingScreen,#loginLoading{
   isolation:isolate;overflow:hidden;
   background:
-    radial-gradient(ellipse at 50% 43%,rgba(118,12,34,.24),transparent 34%),
-    linear-gradient(180deg,rgba(2,3,7,.72),rgba(2,3,7,.91)),
-    url('loading-scenes.svg') center/cover no-repeat,#030408;
+    radial-gradient(ellipse at 50% 43%,rgba(118,12,34,.18),transparent 34%),
+    linear-gradient(180deg,rgba(2,3,7,.94),rgba(2,3,7,.96)),
+    url('loading-scenes.svg') center / min(100vw, 620px) auto no-repeat,
+    #030408;
 }
 #loadingScreen:before,#loginLoading:before{
   content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
