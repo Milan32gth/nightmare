@@ -237,6 +237,20 @@
 @keyframes deathFall{0%{transform:scale(1.48) rotateY(180deg) translateY(4%)}100%{transform:scale(1.8) rotateY(180deg) rotateZ(9deg) translateY(18%)}}
 @keyframes bodyFall{0%{bottom:-50%;opacity:0;transform:translateX(-50%) rotateX(78deg) scale(.5)}100%{bottom:-8%;opacity:.92;transform:translateX(-50%) rotateX(70deg) scale(1.25)}}
 .tutorialOverlay{position:fixed;inset:0;z-index:100000;background:#020308f2;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}.tutorialOverlay.hidden{display:none!important}.tutorialCard{width:min(94vw,540px);max-height:96dvh;overflow:auto;padding:17px;background:linear-gradient(145deg,#191b24,#090b11);border:1px solid #9a3442;border-radius:14px;box-shadow:0 15px 70px #000;text-align:center}.tutorialTop{display:flex;align-items:center;justify-content:space-between;color:#ff9eaa;font-size:11px;font-weight:900;letter-spacing:3px}.tutorialClose{margin:0;padding:7px 11px}.tutorialProgress{height:5px;background:#30313a;border-radius:9px;overflow:hidden;margin:12px 0}.tutorialProgress span{display:block;width:16.66%;height:100%;background:#e53b50;transition:width .3s}.tutorialScene{height:220px;position:relative;overflow:hidden;border:1px solid #5b313b;border-radius:9px;background:radial-gradient(ellipse at 50% 35%,#48202b,#08090e 75%);display:flex;align-items:center;justify-content:center;isolation:isolate}.tutorialSceneBackdrop{position:absolute;inset:0;background:linear-gradient(120deg,#090b12aa,#260d16aa),repeating-linear-gradient(90deg,transparent 0 42px,#ffffff08 43px 44px)}.tutorialPhone{position:relative;z-index:2;width:154px;height:194px;padding:8px 7px 10px;border:3px solid #777982;border-radius:20px;background:#171820;box-shadow:0 12px 35px #000b,0 0 22px #ed354b22;animation:tutorialPhoneIn .55s cubic-bezier(.2,.8,.2,1)}.tutorialPhoneSpeaker{height:3px;width:32px;border-radius:5px;background:#555;margin:0 auto 5px}.tutorialPhoneScreen{height:164px;overflow:hidden;border-radius:10px;padding:9px 7px;background:radial-gradient(ellipse at 50% 0%,#39131e,#08090d 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.tutorialPhoneHome{position:absolute;bottom:2px;left:calc(50% - 13px);width:26px;height:3px;border-radius:5px;background:#777}.tutorialMockBrand{font-size:18px;font-weight:1000;letter-spacing:2px;color:#ed354b;text-shadow:0 0 12px #d00}.tutorialMockSub{font-size:6px;letter-spacing:2px;color:#aaa;margin-bottom:3px}.tutorialMockForm{position:relative;z-index:2;width:100%;display:grid;gap:5px}.tutorialMockField{padding:6px 7px;border:1px solid #62636b;border-radius:5px;background:#090a0f;color:#eee;text-align:left;font-size:8px;min-height:12px}.tutorialMockAction{padding:6px 4px;border:1px solid #e34a5c;border-radius:5px;background:#811626;color:white;font-size:8px;font-weight:bold;box-shadow:0 0 10px #d22a4a33}.tutorialMockHint{font-size:7px;color:#aaa;text-align:center}.tutorialPointer{position:absolute;z-index:4;left:calc(50% + 28px);top:65%;width:18px;height:18px;pointer-events:none;animation:tutorialTap 1.5s ease-in-out infinite}.tutorialPointer:before{content:'↖';position:absolute;left:0;top:-8px;color:#fff;font-size:27px;font-weight:900;text-shadow:0 2px 6px #000}.tutorialPointer span{position:absolute;left:-4px;top:8px;width:18px;height:18px;border:2px solid #ffd56b;border-radius:50%;animation:tutorialRipple 1.5s ease-out infinite}.tutorialSceneLabel{position:absolute;z-index:3;left:9px;bottom:8px;padding:5px 8px;border:1px solid #9a3442;border-radius:5px;background:#090a0ddd;color:#ffb5bd;font:700 8px monospace;letter-spacing:1px}.tutorialSceneGlow{position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 5px,#ffffff08 6px 7px);animation:tutorialScan 4s linear infinite}@keyframes tutorialPhoneIn{from{opacity:0;transform:translateY(25px) scale(.8)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes tutorialTap{0%,100%{transform:translate(0,0)}45%,65%{transform:translate(-12px,10px) scale(.85)}}@keyframes tutorialRipple{0%,40%{transform:scale(.3);opacity:0}55%{opacity:1}100%{transform:scale(1.7);opacity:0}}@keyframes tutorialScan{to{transform:translateY(25px)}}.tutorialCounter{margin:13px 0 4px;color:#ff9eaa;font:700 11px monospace;letter-spacing:2px}.tutorialCard h2{margin:7px 0;color:#fff;font-size:23px}.tutorialSubtitle{min-height:54px;margin:0 auto 12px;max-width:440px;color:#e5e5e8;line-height:1.5;font-size:14px}.tutorialControls{display:flex;gap:8px}.tutorialControls button{flex:1;margin:0}.tutorialAudioRow{display:flex;gap:8px;margin-top:8px}.tutorialAudioRow button{flex:1;margin:0;font-size:12px}.tutorialHint{font-size:10px;color:#999;margin:10px 0 0}@media(max-height:700px){.tutorialScene{height:190px}.tutorialCard{padding:12px}.tutorialSubtitle{min-height:42px}}
+
+/* Tutorial-Vorschau: gleiche Anmeldemaske wie im echten Spiel */
+.tutorialPhone{width:min(94%,390px);height:auto;min-height:0;padding:12px;border:1px solid #555761;border-radius:10px;background:#11131a;box-shadow:0 12px 35px #000b;animation:none}
+.tutorialPhoneSpeaker,.tutorialPhoneHome{display:none}
+.tutorialPhoneScreen{height:auto;min-height:0;overflow:visible;border-radius:6px;padding:12px;background:#11131a;gap:7px;align-items:stretch;justify-content:flex-start}
+.tutorialMockBrand{font-size:24px;letter-spacing:2px;text-align:center}
+.tutorialMockSub{font-size:10px;text-align:center;margin:0 0 7px}
+.tutorialMockForm{gap:7px}
+.tutorialMockField{padding:9px 10px;border:1px solid #555761;border-radius:6px;background:#090a0f;color:#eee;text-align:left;font-size:11px;min-height:0}
+.tutorialMockAction{padding:9px 7px;border:1px solid #e34a5c;border-radius:6px;background:#811626;color:white;font-size:10px;font-weight:bold;box-shadow:none;text-align:center}
+.tutorialRealLabel{font-size:10px;color:#ddd;text-align:left;margin:1px 0 -4px}
+.tutorialRealRow{display:flex;gap:6px}
+.tutorialRealRow>*{flex:1;min-width:0}
+.tutorialTarget{outline:2px solid #ffd56b;box-shadow:0 0 16px #ffd56b99;position:relative;z-index:5}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'"></script></head><body><div id="gameNotice" role="status" aria-live="polite"></div>
 <section class="panel" id="auth"><h1>NIGHTMARE</h1><div class="sub">THE LAST NIGHT</div><button type="button" class="alt" style="display:block;width:100%;margin:0 0 14px;border-color:#d6a64c;color:#ffe0a0" onclick="openLoginTutorial()">▶ TUTORIAL: ANMELDEN & REGISTRIEREN</button><div id="login"><b>Anmelden</b><label>Benutzername</label><input id="name" autocomplete="username" placeholder="Benutzername"><label>Passwort</label><input id="pass" type="password" autocomplete="current-password" placeholder="Passwort"><div class="row"><button onclick="signin()">Einloggen</button><button class="alt" onclick="regview()">Registrieren</button></div><div class="row"><button type="button" class="alt" onclick="saveLoginDetails()">Anmeldedaten speichern</button><button type="button" class="alt" onclick="clearLoginDetails()">Gespeicherte Daten löschen</button></div><p class="hint">Gespeicherte Anmeldedaten bleiben nur auf diesem Gerät und Browser.</p></div><div id="register" class="hidden"><b>Neuen Account erstellen</b><input id="newname" placeholder="Benutzername"><input id="newpass" type="password" placeholder="Passwort (mind. 6 Zeichen)"><div class="row"><button onclick="registerUser()">Registrieren</button><button class="alt" onclick="loginview()">Zurück</button></div></div><p id="error" class="err"></p><p class="hint">Lokale Demo: Accounts und Bans werden nur auf diesem Gerät gespeichert. Für echte Online-Spieler und gemeinsame Bans ist ein sicherer Server nötig.</p></section>
 <div id="loginTutorial" class="tutorialOverlay hidden" role="dialog" aria-modal="true" aria-labelledby="tutorialHeading">
@@ -528,46 +542,88 @@ function runAway(){if(gameOver||hiddenNow)return;initAudio();tone(75,.3,'sawtoot
 document.querySelectorAll('[data-move]').forEach(btn=>{btn.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();const v=btn.dataset.move.split(',').map(Number);movePlayer(v[0],v[1]);if(moveTimer)clearInterval(moveTimer);moveTimer=setInterval(()=>movePlayer(v[0],v[1]),260)});['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,()=>{if(moveTimer)clearInterval(moveTimer);moveTimer=null}))});
 function stopGame(){stopAtmosphere();if(speedrunActive&&!gameOver){if(typeof nmMessage==='function')nmMessage('Während eines laufenden Speedruns kannst du das Menü nicht öffnen.');return}speedrunActive=false;speedrunFailed=false;speedrunStopClock(); $('gameMenuButton').classList.remove('hidden');$('gameMenuButton').style.display='';$('gameMenuButton').setAttribute('aria-hidden','false');$('scene').classList.remove('shake');$('deathScreen').classList.add('hidden');$('deathScreen').querySelector('.deathTitle').textContent='DU BIST TOT';$('deathScreen').querySelector('p').textContent='Das Monster hat dich erwischt.';$('deathScreen').querySelector('.deathFace').textContent='☠';$('deathScreen').querySelector('.deathFace').style.color='#d30d26';writePresence();if(heartbeat)clearInterval(heartbeat);if(ambienceTimer)clearInterval(ambienceTimer);stopHorrorMusic();if(monsterTimer)clearInterval(monsterTimer);if(moveTimer)clearInterval(moveTimer);if(threeFrameId){cancelAnimationFrame(threeFrameId);threeFrameId=null}window._nmMoving=false;gameOver=true;$('game').style.display='none';$('lobby').classList.remove('hidden')}
 </script>
-<!-- Unabhaengiger Tutorial-Start | erneuter Upload 10.12.2026: funktioniert auch dann, wenn andere Spielskripte Fehler haben. -->
+<!-- Tutorial: männlicher Sprecher und realistische Vorschau der echten Anmeldemaske -->
 <script>
 (function(){
  const steps=[
-  {title:'Willkommen bei NIGHTMARE',text:'Willkommen bei NIGHTMARE. Hier lernst du, wie du einen Account erstellst und dich anmeldest.',form:['NIGHTMARE','THE LAST NIGHT','TUTORIAL STARTEN'],label:'STARTBILDSCHIRM'},
-  {title:'Zur Registrierung wechseln',text:'Tippe im Anmeldefenster auf Registrieren. Dadurch öffnet sich das Formular für einen neuen Account.',form:['ANMELDEN','REGISTRIEREN  ← HIER TIPPEN'],label:'REGISTRIERUNG ÖFFNEN'},
-  {title:'Benutzernamen wählen',text:'Gib einen Benutzernamen ein. Er muss zwischen drei und achtzehn Zeichen lang sein. Erlaubt sind Buchstaben, Zahlen und der Unterstrich.',form:['👤 Benutzername: Milan123','3 bis 18 Zeichen','WEITER'],label:'BENUTZERNAME EINGEBEN'},
-  {title:'Passwort festlegen',text:'Lege ein Passwort mit mindestens sechs Zeichen fest. Merke es dir gut und teile es mit niemandem.',form:['🔒 Passwort: mindestens 6 Zeichen','Passwort bleibt geheim','REGISTRIEREN'],label:'PASSWORT FESTLEGEN'},
-  {title:'Account erstellen',text:'Tippe auf Registrieren. Wenn alle Angaben stimmen, wird dein Account erstellt. Danach kannst du dich anmelden.',form:['Benutzername','Passwort','ACCOUNT ERSTELLEN'],label:'ACCOUNT ERSTELLEN'},
-  {title:'Einloggen und losspielen',text:'Gib deinen Benutzernamen und dein Passwort ein und tippe auf Einloggen. Danach landest du im Hauptmenü.',form:['Benutzername','Passwort','EINLOGGEN'],label:'ANMELDEN'}
+  {title:'Willkommen bei NIGHTMARE',text:'Willkommen bei NIGHTMARE. Hier siehst du genau, wie die Anmeldung und Registrierung auf dem Bildschirm aussehen.',kind:'login',label:'SO SIEHT DER STARTBILDSCHIRM AUS',target:'tutorial'},
+  {title:'Zur Registrierung wechseln',text:'Auf der echten Anmeldeseite tippst du unter den Eingabefeldern auf Registrieren. Danach erscheint das Formular für einen neuen Account.',kind:'login',label:'TIPPE AUF REGISTRIEREN',target:'registerButton'},
+  {title:'Benutzernamen eingeben',text:'Im Registrierungsfenster gibst du deinen Benutzernamen ein. Er muss zwischen drei und achtzehn Zeichen lang sein. Buchstaben, Zahlen und Unterstriche sind erlaubt.',kind:'registerName',label:'BENUTZERNAMEN EINGEBEN',target:'username'},
+  {title:'Passwort festlegen',text:'Gib jetzt ein Passwort mit mindestens sechs Zeichen ein. Verwende ein Passwort, das du nicht mit anderen teilst.',kind:'registerPass',label:'PASSWORT EINGEBEN',target:'password'},
+  {title:'Account erstellen',text:'Tippe auf Registrieren. Wenn deine Angaben gültig sind, wird dein Account erstellt. Bei einem Fehler erscheint eine Meldung direkt auf der Seite.',kind:'register',label:'ACCOUNT ERSTELLEN',target:'create'},
+  {title:'Einloggen und losspielen',text:'Wechsle zurück zur Anmeldung. Gib deinen Benutzernamen und dein Passwort ein und tippe auf Einloggen. Danach öffnet sich das Hauptmenü.',kind:'login',label:'ZUM EINLOGGEN',target:'loginButton'}
  ];
- let index=0,voice=true;
+ let index=0,voice=true,selectedVoice=null;
  const el=id=>document.getElementById(id);
+ function chooseMaleGermanVoice(){
+  if(!('speechSynthesis' in window))return null;
+  const voices=window.speechSynthesis.getVoices()||[];
+  const german=voices.filter(v=>(v.lang||'').toLowerCase().startsWith('de'));
+  const maleNames=/conrad|stefan|markus|daniel|hans|thomas|bernd|helmut|jonas| männ|male|google deutsch/i;
+  return german.find(v=>maleNames.test(v.name))||voices.find(v=>maleNames.test(v.name))||german[0]||null;
+ }
  function speak(){
   if(!voice)return;
   if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){el('tutorialVoice').textContent='Vorleser nicht verfügbar';return;}
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(steps[index].title+'. '+steps[index].text);u.lang='de-DE';u.rate=.92;u.onerror=()=>{el('tutorialVoice').textContent='Vorleser nicht verfügbar';};speechSynthesis.speak(u);}catch(e){el('tutorialVoice').textContent='Vorleser nicht verfügbar';}
+  try{
+   window.speechSynthesis.cancel();
+   const utter=new SpeechSynthesisUtterance(steps[index].title+'. '+steps[index].text);
+   utter.lang='de-DE';utter.rate=.9;utter.pitch=.76;
+   selectedVoice=chooseMaleGermanVoice();
+   if(selectedVoice)utter.voice=selectedVoice;
+   utter.onerror=()=>{el('tutorialVoice').textContent='Vorleser nicht verfügbar';};
+   window.speechSynthesis.speak(utter);
+  }catch(e){el('tutorialVoice').textContent='Vorleser nicht verfügbar';}
+ }
+ function addLine(parent,kind,text){
+  const node=document.createElement(kind==='action'?'div':kind==='label'?'div':'div');
+  node.className=kind==='action'?'tutorialMockAction':kind==='label'?'tutorialRealLabel':kind==='hint'?'tutorialMockHint':'tutorialMockField';
+  node.textContent=text;parent.appendChild(node);return node;
  }
  function render(){
-  const s=steps[index],form=el('tutorialMockForm');
-  if(!form)return;
+  const s=steps[index],form=el('tutorialMockForm');if(!form)return;
   el('tutorialCounter').textContent='SCHRITT '+(index+1)+' / '+steps.length;
   el('tutorialProgressFill').style.width=((index+1)/steps.length*100)+'%';
   el('tutorialHeading').textContent=s.title;el('tutorialSubtitle').textContent=s.text;
   el('tutorialSceneLabel').textContent=s.label;el('tutorialPrev').disabled=index===0;
   el('tutorialNext').textContent=index===steps.length-1?'FERTIG':'WEITER';
   form.replaceChildren();
-  s.form.forEach((v,i)=>{const d=document.createElement('div');d.className=i===s.form.length-1?'tutorialMockAction':(v.includes('Zeichen')||v.includes('geheim')?'tutorialMockHint':'tutorialMockField');d.textContent=v;form.appendChild(d);});
-  const pointer=el('tutorialPointer');pointer.style.left=index===1?'calc(50% + 34px)':'calc(50% + 26px)';pointer.style.top=['66%','69%','61%','63%','70%','68%'][index];
-  el('tutorialVoice').textContent=voice?'🔊 Vorleser: AN':'🔇 Vorleser: AUS';speak();
+  if(s.kind==='login'){
+   addLine(form,'action','▶ TUTORIAL: ANMELDEN & REGISTRIEREN');
+   addLine(form,'label','Anmelden');
+   addLine(form,'label','Benutzername');
+   addLine(form,'field','Benutzername');
+   addLine(form,'label','Passwort');
+   addLine(form,'field','Passwort  ••••••••');
+   const row=document.createElement('div');row.className='tutorialRealRow';
+   addLine(row,'action','Einloggen');const reg=addLine(row,'action','Registrieren');if(s.target==='registerButton')reg.classList.add('tutorialTarget');
+   form.appendChild(row);
+   const save=document.createElement('div');save.className='tutorialRealRow';
+   addLine(save,'field','Anmeldedaten speichern');addLine(save,'field','Gespeicherte Daten löschen');form.appendChild(save);
+  }else{
+   addLine(form,'label','Neuen Account erstellen');
+   addLine(form,'field',s.kind==='registerName'?'Benutzername eingeben':'Benutzername');
+   if(s.kind==='registerPass')form.lastChild.classList.add('tutorialTarget');
+   if(s.kind==='registerName')form.lastChild.classList.add('tutorialTarget');
+   addLine(form,'field',s.kind==='registerPass'?'Passwort (mind. 6 Zeichen)':'Passwort  ••••••••');
+   if(s.kind==='register')form.lastChild.classList.add('tutorialTarget');
+   const row=document.createElement('div');row.className='tutorialRealRow';
+   const reg=addLine(row,'action','Registrieren');if(s.kind==='register')reg.classList.add('tutorialTarget');
+   addLine(row,'action','Zurück');form.appendChild(row);
+  }
+  const pointer=el('tutorialPointer');pointer.style.left=s.target==='registerButton'?'calc(72% - 8px)':s.target==='username'?'calc(36% - 8px)':s.target==='password'?'calc(36% - 8px)':s.target==='create'?'calc(38% - 8px)':s.target==='loginButton'?'calc(35% - 8px)':'calc(50% + 110px)';
+  pointer.style.top=s.target==='registerButton'?'76%':s.target==='username'?'58%':s.target==='password'?'67%':s.target==='create'?'77%':s.target==='loginButton'?'78%':'18%';
+  el('tutorialVoice').textContent=voice?'🔊 Männlicher Sprecher: AN':'🔇 Sprecher: AUS';
+  speak();
  }
  window.openLoginTutorial=function(){index=0;el('loginTutorial').classList.remove('hidden');el('loginTutorial').style.display='flex';render();};
- window.closeLoginTutorial=function(){if('speechSynthesis'in window)speechSynthesis.cancel();el('loginTutorial').classList.add('hidden');el('loginTutorial').style.display='none';};
- window.tutorialMove=function(n){index+=n;if(index>=steps.length){closeLoginTutorial();return;}index=Math.max(0,index);render();};
- window.tutorialToggleVoice=function(){voice=!voice;if(!voice&&'speechSynthesis'in window)speechSynthesis.cancel();render();};
+ window.closeLoginTutorial=function(){if('speechSynthesis'in window)window.speechSynthesis.cancel();el('loginTutorial').classList.add('hidden');el('loginTutorial').style.display='none';};
+ window.tutorialMove=function(n){index+=n;if(index>=steps.length){window.closeLoginTutorial();return;}index=Math.max(0,index);render();};
+ window.tutorialToggleVoice=function(){voice=!voice;if(!voice&&'speechSynthesis'in window)window.speechSynthesis.cancel();render();};
  window.tutorialReplay=speak;
- document.addEventListener('DOMContentLoaded',function(){
-  const b=document.querySelector('#auth button[onclick*="openLoginTutorial"]');
-  if(b)b.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();window.openLoginTutorial();},true);
- });
+ if('speechSynthesis'in window)window.speechSynthesis.onvoiceschanged=()=>{selectedVoice=chooseMaleGermanVoice();};
+ const button=document.querySelector('#auth button[onclick*="openLoginTutorial"]');
+ if(button)button.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();window.openLoginTutorial();},true);
 })();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
