@@ -122,6 +122,24 @@ function init3D(w){
  function add(parent,mesh,x,y,z){mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
  function box(parent,x,y,z,sx,sy,sz,m){const o=add(parent,new T.Mesh(new T.BoxGeometry(sx,sy,sz),m),x,y,z);o.userData.solid=true;return o}
  function sphere(parent,x,y,z,sx,sy,sz,m){let o=new T.Mesh(new T.SphereGeometry(1,20,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
+
+ // Dekorative, liegende Leichen mit gut sichtbarer RIP-Markierung.
+ function addCorpse(x,z,rotation=0,variant=0){
+  const corpse=new T.Group();corpse.position.set(x,.025,z);corpse.rotation.y=rotation;threeWorldGroup.add(corpse);
+  const clothes=mat(variant%2?0x20252b:0x292126,.96,.02),boots=mat(0x090a0d,.9,.05),skin=mat(variant%2?0x77716b:0x8a7770,.98,0),blood=mat(0x26060b,.98,0);
+  const stain=new T.Mesh(new T.CircleGeometry(1.05,28),blood);stain.rotation.x=-Math.PI/2;stain.scale.set(1,.72,1);stain.position.set(0,.006,0);corpse.add(stain);
+  const torso=new T.Mesh(new T.BoxGeometry(.78,.2,1.18),clothes);torso.position.set(0,.19,0);torso.castShadow=true;corpse.add(torso);
+  const head=new T.Mesh(new T.SphereGeometry(.23,16,12),skin);head.position.set(0,.22,.82);head.scale.set(1,.8,1.05);head.castShadow=true;corpse.add(head);
+  const armGeo=new T.BoxGeometry(.2,.16,.9);
+  for(const side of [-1,1]){const arm=new T.Mesh(armGeo,clothes);arm.position.set(side*.47,.15,.02+side*.12);arm.rotation.y=side*.16;arm.rotation.z=side*.12;corpse.add(arm)}
+  for(const side of [-1,1]){const leg=new T.Mesh(new T.BoxGeometry(.27,.17,.82),clothes);leg.position.set(side*.2,.14,-.91);leg.rotation.x=side*.035;corpse.add(leg);const boot=new T.Mesh(new T.BoxGeometry(.29,.16,.3),boots);boot.position.set(side*.2,.13,-1.43);corpse.add(boot)}
+  const mark=document.createElement('canvas');mark.width=256;mark.height=128;const ctx=mark.getContext('2d');ctx.clearRect(0,0,256,128);ctx.font='900 88px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=8;ctx.strokeStyle='#160407';ctx.strokeText('RIP',128,66);ctx.fillStyle='#ff263f';ctx.fillText('RIP',128,66);
+  const texture=new T.CanvasTexture(mark);texture.needsUpdate=true;
+  const label=new T.Mesh(new T.PlaneGeometry(.55,.28),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,side:T.DoubleSide}));
+  label.rotation.x=-Math.PI/2;label.position.set(0,.296,.02);corpse.add(label);
+  corpse.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ }
+ addCorpse(-3.1,-29,.32,0);addCorpse(3.2,-69,-.48,1);addCorpse(-2.6,-108,.82,2);
  function light(x,y,z,color,intensity=1,range=18){let l=new T.PointLight(color,intensity,range);l.position.set(x,y,z);threeWorldGroup.add(l)}
  // Broad explorable site with a detailed ground surface.
  box(threeWorldGroup,0,-.3,-82,320,.6,280,floorMat);
