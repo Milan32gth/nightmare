@@ -866,18 +866,27 @@ window.closeChat=function(){
 };
 
 window._nmAdminUsersCache=[];
+window._nmAdminPublicCache=[];
 window._nmAdminPresenceCache={};
 window._nmAdminUnsubUsers=null;
 window._nmAdminUnsubPresence=null;
+window._nmAdminUnsubPublic=null;
 window.adminOpen=async function(){
  if(user!=='admin1'||!nmAuth.currentUser)return;
  $('admin').classList.remove('hidden');
  if(window._nmAdminUnsubUsers)window._nmAdminUnsubUsers();
  if(window._nmAdminUnsubPresence)window._nmAdminUnsubPresence();
+ if(window._nmAdminUnsubPublic)window._nmAdminUnsubPublic();
+ window._nmAdminUsersCache=[];
+ window._nmAdminPublicCache=[];
  window._nmAdminUnsubUsers=nmDb.collection('users').onSnapshot(snap=>{
   window._nmAdminUsersCache=snap.docs.map(d=>({id:d.id,...d.data()}));
   window.renderUsers();
- },err=>{$('accountSummary').textContent=nmError(err)});
+ },err=>{$('accountSummary').textContent='Kontenprofile nicht lesbar: '+nmError(err)+' · Öffentliche Spielerliste wird geprüft.';window.renderUsers()});
+ window._nmAdminUnsubPublic=nmDb.collection('publicPlayers').onSnapshot(snap=>{
+  window._nmAdminPublicCache=snap.docs.map(d=>({id:d.id,...d.data(),_publicOnly:true}));
+  window.renderUsers();
+ },err=>{$('accountSummary').textContent='Spielerliste nicht lesbar: '+nmError(err)});
  window._nmAdminUnsubPresence=nmDb.collection('presence').onSnapshot(snap=>{
   const cache={};snap.forEach(d=>cache[d.id]=d.data());
   window._nmAdminPresenceCache=cache;
@@ -887,6 +896,7 @@ window.adminOpen=async function(){
 window.adminCloseLive=function(){
  if(window._nmAdminUnsubUsers){window._nmAdminUnsubUsers();window._nmAdminUnsubUsers=null}
  if(window._nmAdminUnsubPresence){window._nmAdminUnsubPresence();window._nmAdminUnsubPresence=null}
+ if(window._nmAdminUnsubPublic){window._nmAdminUnsubPublic();window._nmAdminUnsubPublic=null}
 };
 window.startPresence=function(){
  speedrunWatchGlobal();
@@ -903,21 +913,31 @@ window.renderUsers=async function(){
  try{
   if(user!=='admin1'||$('admin').classList.contains('hidden'))return;
   const pres=window._nmAdminPresenceCache||{};
-  const docs=(window._nmAdminUsersCache||[]).slice();
+  const byId=new Map((window._nmAdminUsersCache||[]).map(u=>[u.id,u]));
+  (window._nmAdminPublicCache||[]).forEach(u=>{if(!byId.has(u.id))byId.set(u.id,u)});
+  let docs=Array.from(byId.values());
+  try{
+   const legacy=getUsers()||{};
+   Object.keys(legacy).forEach(name=>{
+    if(!docs.some(u=>(u.username||'').toLowerCase()===name.toLowerCase())){
+     docs.push({id:'legacy:'+name,username:name,banned:!!legacy[name].banned,reason:legacy[name].reason||'',_legacy:true});
+    }
+   });
+  }catch(e){}
   docs.sort((a,b)=>(a.username||'').localeCompare(b.username||''));
-  $('accountSummary').textContent='Zentrale Accounts: '+docs.length+' · Aktualisiert: '+new Date().toLocaleTimeString();
+  $('accountSummary').textContent='Accounts gefunden: '+docs.length+' · Aktualisiert: '+new Date().toLocaleTimeString();
   const frag=document.createDocumentFragment();
   if(!docs.length){const empty=document.createElement('p');empty.textContent='Noch keine Accounts vorhanden.';frag.append(empty)}
   docs.forEach(u=>{
    const p=pres[u.id],stamp=p&&p.ts,online=!!(stamp&&((stamp.toDate?stamp.toDate().getTime():new Date(stamp).getTime())>Date.now()-10000));
    const line=document.createElement('div');line.className='adminrow';
-   const label=document.createElement('span');label.textContent=(u.username||'Unbekannt')+' · '+(u.banned?'GEBANNT':'Aktiv')+(u.username==='admin1'?' · Geschützt':'');
+   const label=document.createElement('span');label.textContent=(u.username||'Unbekannt')+' · '+(u._legacy?'ALTER LOKALER ACCOUNT · einmal anmelden zum Übertragen':u._publicOnly?'ACCOUNT VORHANDEN · PROFIL WIRD NACHGELADEN':u.banned?'GEBANNT':'Aktiv')+(u.username==='admin1'?' · Geschützt':'');
    const actions=document.createElement('div');actions.className='accountActions';
    const status=document.createElement('span');status.className=online?'online':'offline';status.textContent=online?'● ONLINE':'○ OFFLINE';actions.append(status);
-   const inspect=document.createElement('button');inspect.className='alt';inspect.textContent='Live ansehen';
+   const inspect=document.createElement('button');inspect.className='alt';inspect.textContent='Live ansehen';inspect.disabled=!!(u._legacy||u._publicOnly);
    inspect.onclick=()=>{selectedAccount=u.username;$('accountLive').textContent='';const h=document.createElement('h3');h.textContent='Live: '+(u.username||'Spieler');const info=document.createElement('div');info.className='liveLine';info.textContent=online?'Status: '+(p.game?'Im Spiel':'Im Menü')+' · Map: '+(p.world||'Unbekannt')+' · Abstand: '+(p.distance??'?')+' m · Versteckt: '+(p.hidden?'Ja':'Nein')+' · Schlüssel: '+(p.hasKey?'Ja':'Nein'):'Spieler ist momentan offline.';$('accountLive').append(h,info)};
    actions.append(inspect);
-   if(u.username!=='admin1'){
+   if(!u._legacy&&!u._publicOnly&&u.username!=='admin1'){
     const ban=document.createElement('button');ban.textContent=u.banned?'Entbannen':'Bannen';
     ban.onclick=async()=>{try{if(u.banned)await nmDb.collection('users').doc(u.id).update({banned:false,reason:''});else{const reason=prompt('Banngrund für '+u.username+':');if(reason===null)return;await nmDb.collection('users').doc(u.id).update({banned:true,reason:reason.trim()||'Kein Grund angegeben'})}window.renderUsers()}catch(e){nmMessage(nmError(e))}};
     actions.append(ban);
@@ -958,7 +978,15 @@ function nmTutorialSpeak(){
   window.speechSynthesis.cancel();
   const step=nmTutorialSteps[nmTutorialIndex];
   const utter=new SpeechSynthesisUtterance(step.title+'. '+step.text);
-  utter.lang='de-DE';utter.rate=.94;utter.pitch=.92;
+  const voices=window.speechSynthesis.getVoices()||[];
+  const german=voices.filter(v=>(v.lang||'').toLowerCase().startsWith('de'));
+  const male=/\b(male|mann|männ|markus|stefan|daniel|conrad|hans|thomas|bernd|helmut|jonas)\b/i;
+  const naturalMale=german.find(v=>male.test((v.name||'')+' '+(v.voiceURI||'')));
+  utter.lang='de-DE';
+  utter.rate=.96;
+  utter.pitch=1.0;
+  utter.volume=1;
+  if(naturalMale)utter.voice=naturalMale;
   utter.onerror=()=>{$('tutorialVoice').textContent='Vorleser nicht verfügbar';};
   window.speechSynthesis.speak(utter);
  }catch(e){$('tutorialVoice').textContent='Vorleser nicht verfügbar';}
