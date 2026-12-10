@@ -829,9 +829,7 @@ window.getPresence=function(){return null};
 // Check the published GitHub Pages build and reload safely when a newer version is deployed.
 (function(){let pending=false;const current=document.querySelector('meta[name="nm-build"]')?.content||'';async function check(){try{const res=await fetch(location.pathname+'?nmcheck='+Date.now(),{cache:'no-store'});if(!res.ok)return;const html=await res.text(),m=html.match(/<meta name="nm-build" content="([^"]+)"/);if(m&&m[1]!==current){if($('game').style.display==='block')pending=true;else location.reload()}}catch(e){}}setInterval(check,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(pending&&$('game').style.display!=='block')location.reload();else check()}});window.addEventListener('beforeunload',()=>{if(window.stopPresence)window.stopPresence()})})();
 
-/* Secret code can be redeemed only once per browser profile. */
-function syncSecretCodePanel(){const done=localStorage.getItem('nm_secret_portal_unlocked')==='1';const panel=$('secretCodePanel');if(panel)panel.classList.toggle('hidden',done)}
-function submitSecretCode(){const input=$('secretCodeInput'),status=$('secretCodeStatus');if(localStorage.getItem('nm_secret_portal_unlocked')==='1'){// Integriertes Login-Tutorial mit Untertiteln und Sprach-Ausgabe.
+/* Login-Tutorial: global verfügbar, damit der Button die Funktionen aufrufen kann. */
 const nmTutorialSteps=[
  {title:'Willkommen bei NIGHTMARE',text:'Willkommen bei NIGHTMARE. In diesem Tutorial zeige ich dir, wie du einen Account erstellst und dich danach anmeldest.',form:[['brand','NIGHTMARE'],['sub','THE LAST NIGHT'],['button','TUTORIAL STARTEN']]},
  {title:'Zur Registrierung wechseln',text:'Wenn du noch keinen Account hast, tippe auf Registrieren. Dadurch öffnet sich das Formular für einen neuen Account.',form:[['brand','NIGHTMARE'],['button','EINLOGGEN'],['button','REGISTRIEREN  ← HIER TIPPEN']]},
@@ -841,7 +839,21 @@ const nmTutorialSteps=[
  {title:'Einloggen und losspielen',text:'Gib deinen Benutzernamen und dein Passwort ein und tippe auf Einloggen. Nach erfolgreicher Anmeldung landest du im Hauptmenü. Viel Glück. Du wirst es brauchen.',form:[['field','Benutzername'],['field','Passwort'],['button','EINLOGGEN']]}
 ];
 let nmTutorialIndex=0,nmTutorialVoiceOn=true;
-function nmTutorialSpeak(){if(!nmTutorialVoiceOn||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const step=nmTutorialSteps[nmTutorialIndex],utter=new SpeechSynthesisUtterance(step.title+'. '+step.text);utter.lang='de-DE';utter.rate=.94;utter.pitch=.92;window.speechSynthesis.speak(utter)}
+function nmTutorialSpeak(){
+ if(!nmTutorialVoiceOn)return;
+ if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined'){
+  $('tutorialVoice').textContent='Vorleser nicht verfügbar';
+  return;
+ }
+ try{
+  window.speechSynthesis.cancel();
+  const step=nmTutorialSteps[nmTutorialIndex];
+  const utter=new SpeechSynthesisUtterance(step.title+'. '+step.text);
+  utter.lang='de-DE';utter.rate=.94;utter.pitch=.92;
+  utter.onerror=()=>{$('tutorialVoice').textContent='Vorleser nicht verfügbar';};
+  window.speechSynthesis.speak(utter);
+ }catch(e){$('tutorialVoice').textContent='Vorleser nicht verfügbar';}
+}
 function nmTutorialRender(){const step=nmTutorialSteps[nmTutorialIndex],form=$('tutorialMockForm');$('tutorialCounter').textContent='SCHRITT '+(nmTutorialIndex+1)+' / '+nmTutorialSteps.length;$('tutorialProgressFill').style.width=((nmTutorialIndex+1)/nmTutorialSteps.length*100)+'%';$('tutorialHeading').textContent=step.title;$('tutorialSubtitle').textContent=step.text;$('tutorialPrev').disabled=nmTutorialIndex===0;$('tutorialNext').textContent=nmTutorialIndex===nmTutorialSteps.length-1?'FERTIG':'WEITER';$('tutorialVoice').textContent=nmTutorialVoiceOn?'🔊 Vorleser: AN':'🔇 Vorleser: AUS';form.replaceChildren();step.form.forEach(([type,value])=>{const el=document.createElement('div');el.className=type==='button'?'tutorialMockAction':'tutorialMockField';el.textContent=value;if(type==='brand')el.style.fontWeight='900';form.append(el)});nmTutorialSpeak()}
 function openLoginTutorial(){nmTutorialIndex=0;$('loginTutorial').classList.remove('hidden');nmTutorialRender()}
 function closeLoginTutorial(){if('speechSynthesis'in window)window.speechSynthesis.cancel();$('loginTutorial').classList.add('hidden')}
@@ -849,7 +861,10 @@ function tutorialMove(direction){nmTutorialIndex+=direction;if(nmTutorialIndex>=
 function tutorialToggleVoice(){nmTutorialVoiceOn=!nmTutorialVoiceOn;if(!nmTutorialVoiceOn&&'speechSynthesis'in window)window.speechSynthesis.cancel();$('tutorialVoice').textContent=nmTutorialVoiceOn?'🔊 Vorleser: AN':'🔇 Vorleser: AUS';if(nmTutorialVoiceOn)nmTutorialSpeak()}
 function tutorialReplay(){nmTutorialSpeak()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('loginTutorial').classList.contains('hidden'))closeLoginTutorial()});
-syncSecretCodePanel();return}if(input.value.trim()!=='16936'){status.textContent='Falscher Code. Versuch es erneut.';input.value='';input.focus();return}localStorage.setItem('nm_secret_portal_unlocked','1');status.textContent='Freigeschaltet! Das geheime Ende erscheint nach jedem gewonnenen Speedrun.';syncSecretCodePanel()}
+
+/* Secret code can be redeemed only once per browser profile. */
+function syncSecretCodePanel(){const done=localStorage.getItem('nm_secret_portal_unlocked')==='1';const panel=$('secretCodePanel');if(panel)panel.classList.toggle('hidden',done)}
+function submitSecretCode(){const input=$('secretCodeInput'),status=$('secretCodeStatus');if(localStorage.getItem('nm_secret_portal_unlocked')==='1'){if(input.value.trim()!=='16936'){status.textContent='Falscher Code. Versuch es erneut.';input.value='';input.focus();return}localStorage.setItem('nm_secret_portal_unlocked','1');status.textContent='Freigeschaltet! Das geheime Ende erscheint nach jedem gewonnenen Speedrun.';syncSecretCodePanel()}
 function startPortalEnding(){const overlay=$('portalEnding'),scene=$('portalScene'),person=scene.querySelector('.portalPerson'),caption=$('portalCaption');overlay.classList.remove('won','whiteout');overlay.classList.add('active');overlay.setAttribute('aria-hidden','false');scene.style.display='';scene.classList.remove('sequence');person.style.animation='none';caption.textContent='DU HAST DIE NACHT ÜBERLEBT';void person.offsetWidth;setTimeout(()=>{scene.classList.add('sequence');caption.textContent='DAS PORTAL ÖFFNET SICH';person.style.animation='portalWalk 5.2s cubic-bezier(.45,.02,.7,.98) forwards';tone(440,.7,'sine',.08)},700);setTimeout(()=>{caption.textContent='EIN LETZTER SCHRITT ...';tone(620,.9,'sine',.1)},2900);setTimeout(()=>{overlay.classList.add('whiteout');tone(880,.8,'sine',.12)},5600);setTimeout(()=>{scene.style.display='none';overlay.classList.add('won')},6600)}
 function closePortalEnding(){const overlay=$('portalEnding');overlay.classList.remove('active','won','whiteout');overlay.setAttribute('aria-hidden','true');view('lobby')}
 syncSecretCodePanel();
