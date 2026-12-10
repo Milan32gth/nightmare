@@ -89,6 +89,76 @@
 @keyframes whiteFlash{0%{background:#fff}100%{background:#fff}}
 @media(prefers-reduced-motion:reduce){.portalRing,.portalPerson{animation-duration:1ms!important}}
 
+
+/* NIGHTMARE loading screen v2: containment chamber / system boot */
+#loadingScreen,#loginLoading{
+  isolation:isolate;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 43%,rgba(118,12,34,.24),transparent 34%),
+    linear-gradient(180deg,rgba(2,3,7,.72),rgba(2,3,7,.91)),
+    url('loading-scenes.svg') center/cover no-repeat,#030408;
+}
+#loadingScreen:before,#loginLoading:before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    linear-gradient(90deg,transparent 49.85%,#ff29431a 50%,transparent 50.15%),
+    linear-gradient(0deg,transparent 49.85%,#ff29431a 50%,transparent 50.15%),
+    repeating-linear-gradient(0deg,transparent 0 39px,#ffffff08 40px),
+    repeating-linear-gradient(90deg,transparent 0 39px,#ffffff08 40px);
+  mask-image:radial-gradient(ellipse at center,#000 20%,transparent 82%);
+}
+#loadingScreen:after{
+  content:"NIGHTMARE  /  SYSTEM INITIALISIERUNG";
+  position:absolute;top:calc(50% - 190px);bottom:auto;left:0;right:0;
+  color:#ffb7c1;font:700 10px monospace;letter-spacing:4px;
+  opacity:.9;text-shadow:0 0 12px #e5233c;pointer-events:none;
+}
+#loadingScreen h2,#loginLoading h2{
+  z-index:2;background:transparent!important;border:0!important;
+  padding:0!important;border-radius:0!important;backdrop-filter:none!important;
+  color:#f4e9ec;letter-spacing:clamp(7px,2vw,13px);
+  font-size:clamp(34px,8vw,56px);text-shadow:0 0 12px #e5233c,0 0 42px #9b102b;
+}
+#loadingScreen p,#loginLoading p{
+  z-index:2;background:#05060bd9!important;border:1px solid #ff304d55;
+  padding:9px 16px!important;border-radius:3px!important;
+  color:#f0cbd1;letter-spacing:3px;font:700 10px monospace;
+  box-shadow:0 0 20px #a20d2422;
+}
+#loadingScreen .loadingRing,#loginLoading .loginLoaderRing{
+  z-index:2;width:clamp(104px,25vw,142px);height:clamp(104px,25vw,142px);
+  border:1px solid #ff365a55;border-radius:50%;
+  border-top:2px solid #ff365a;border-right:2px solid #ff365a;
+  box-shadow:0 0 25px #e5233c55,inset 0 0 25px #e5233c22;
+  position:relative;animation:nmSpin 2.4s linear infinite;
+}
+#loadingScreen .loadingRing:before,#loginLoading .loginLoaderRing:before{
+  content:"";position:absolute;inset:12px;border:1px dashed #ff8b9b77;
+  border-radius:50%;animation:nmSpin 7s linear infinite reverse;
+}
+#loadingScreen .loadingRing:after,#loginLoading .loginLoaderRing:after{
+  content:"";position:absolute;inset:30%;border-radius:50%;
+  background:#ff304d;box-shadow:0 0 14px #ff304d,0 0 34px #ff304d;
+  animation:corePulse 1.4s ease-in-out infinite alternate;
+}
+@keyframes corePulse{from{opacity:.45;transform:scale(.75)}to{opacity:1;transform:scale(1.12)}}
+#loadingScreen .loadingTrack,#loginLoading .loginProgress{
+  z-index:2;width:min(78vw,340px);height:7px;border:1px solid #ff526a66;
+  border-radius:0;background:#ffffff12;box-shadow:0 0 18px #e5233c22;
+}
+#loadingScreen .loadingTrack:after{width:34%;background:linear-gradient(90deg,transparent,#ff304d,#ffd2d9);box-shadow:0 0 15px #ff304d;animation:nmLoad 1.5s ease-in-out infinite}
+#loginLoading .loginProgress>span{background:linear-gradient(90deg,#8c1027,#ff304d,#ffd2d9);box-shadow:0 0 14px #ff2448}
+#loadingScreen .loadingPercent,#loginLoading .loginPercent{
+  z-index:2;color:#fff;font:800 22px monospace;letter-spacing:5px;
+  text-shadow:0 0 14px #ff304d;
+}
+#loginLoading{gap:20px}
+@media(prefers-reduced-motion:reduce){
+ #loadingScreen .loadingRing,#loginLoading .loginLoaderRing,
+ #loadingScreen .loadingRing:before,#loginLoading .loginLoaderRing:before,
+ #loadingScreen .loadingRing:after,#loginLoading .loginLoaderRing:after{animation:none}
+}
+
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'"></script></head><body><div id="gameNotice" role="status" aria-live="polite"></div>
 <section class="panel" id="auth"><h1>NIGHTMARE</h1><div class="sub">THE LAST NIGHT</div><div id="login"><b>Anmelden</b><label>Benutzername</label><input id="name" autocomplete="username" placeholder="Benutzername"><label>Passwort</label><input id="pass" type="password" autocomplete="current-password" placeholder="Passwort"><div class="row"><button onclick="signin()">Einloggen</button><button class="alt" onclick="regview()">Registrieren</button></div><div class="row"><button type="button" class="alt" onclick="saveLoginDetails()">Anmeldedaten speichern</button><button type="button" class="alt" onclick="clearLoginDetails()">Gespeicherte Daten löschen</button></div><p class="hint">Gespeicherte Anmeldedaten bleiben nur auf diesem Gerät und Browser.</p></div><div id="register" class="hidden"><b>Neuen Account erstellen</b><input id="newname" placeholder="Benutzername"><input id="newpass" type="password" placeholder="Passwort (mind. 6 Zeichen)"><div class="row"><button onclick="registerUser()">Registrieren</button><button class="alt" onclick="loginview()">Zurück</button></div></div><p id="error" class="err"></p><p class="hint">Lokale Demo: Accounts und Bans werden nur auf diesem Gerät gespeichert. Für echte Online-Spieler und gemeinsame Bans ist ein sicherer Server nötig.</p></section>
 <section class="panel hidden" id="lobby"><div class="lobbyMenu"><button onclick="openChat()">NACHRICHTEN</button></div><h1>NIGHTMARE</h1><div class="sub">THE LAST NIGHT</div><p id="hello" style="text-align:center"></p><p>Mit Kopfhörern spielen. Ton startet beim Betreten der Welt.</p><div class="secretCodePanel" id="secretCodePanel"><h3>GEHEIMES PORTAL</h3><p>Löse den Code einmal ein. Das geheime Ende erscheint danach bei jedem gewonnenen Speedrun.</p><div class="secretCodeRow"><input id="secretCodeInput" type="password" inputmode="numeric" maxlength="5" placeholder="CODE" autocomplete="off" aria-label="Geheimcode"><button type="button" onclick="submitSecretCode()">ÖFFNEN</button></div><div id="secretCodeStatus" aria-live="polite"></div></div><div class="speedrunSetup"><button type="button" id="speedrunToggle" class="speedrunToggle" style="display:block!important;visibility:visible!important;opacity:1!important;min-height:58px;position:relative;z-index:20" onclick="toggleSpeedrunChoice()">⚡ SPEEDRUN-MODUS: AUS / ANSCHALTEN</button><input id="speedrunChoice" type="checkbox" hidden><p class="hint">Alle 18 Level nacheinander · 1 Monster · Tod setzt den Lauf zurück</p><div id="speedrunBoard" class="speedrunBoard"></div></div><b>Wähle deine Welt</b><div class="worlds"><button onclick="chooseLevel(0)">01 · Krankenhaus<small>Verlassene Station</small></button><button onclick="chooseLevel(1)">02 · Dunkler Wald<small>Nebel und Forstwege</small></button><button onclick="chooseLevel(2)">03 · Verlassene Stadt<small>Leere Straßenzüge</small></button><button onclick="chooseLevel(3)">04 · Untergrundlabor<small>Kaltes Forschungszentrum</small></button><button onclick="chooseLevel(4)">05 · Schule<small>Geschlossene Klassenzimmer</small></button><button onclick="chooseLevel(5)">06 · U-Bahn<small>Verlassene Bahnsteige</small></button><button onclick="chooseLevel(6)">07 · Hotel<small>Dunkle Hotelflure</small></button><button onclick="chooseLevel(7)">08 · Gefängnis<small>Zellentrakt</small></button><button onclick="chooseLevel(8)">09 · Fabrik<small>Stillgelegte Industriehalle</small></button><button onclick="chooseLevel(9)">10 · Herrenhaus<small>Altes Anwesen</small></button><button onclick="chooseLevel(10)">11 · Schneebasis<small>Verschneite Forschungsstation</small></button><button onclick="chooseLevel(11)">12 · Öltanker<small>Verlassene Decks auf See</small></button><button onclick="chooseLevel(12)">13 · Bergwerk<small>Enge Stollen und Schächte</small></button><button onclick="chooseLevel(13)">14 · Einkaufszentrum<small>Leere Geschäfte und Rolltreppen</small></button><button onclick="chooseLevel(14)">15 · Wüstenstation<small>Verlassener Außenposten im Sand</small></button><button onclick="chooseLevel(15)">16 · Geisterdorf<small>Verlassene Häuser im Nebel</small></button><button onclick="chooseLevel(16)">17 · Atombunker<small>Unterirdischer Schutzkomplex</small></button><button onclick="chooseLevel(17)">18 · Freizeitpark<small>Verlassene Fahrgeschäfte</small></button></div><div class="row"><button id="adminbtn" class="alt hidden" onclick="adminOpen()">Admin-Menü</button><button class="alt" onclick="logout()">Abmelden</button></div></section>
