@@ -528,6 +528,48 @@ function runAway(){if(gameOver||hiddenNow)return;initAudio();tone(75,.3,'sawtoot
 document.querySelectorAll('[data-move]').forEach(btn=>{btn.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();const v=btn.dataset.move.split(',').map(Number);movePlayer(v[0],v[1]);if(moveTimer)clearInterval(moveTimer);moveTimer=setInterval(()=>movePlayer(v[0],v[1]),260)});['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,()=>{if(moveTimer)clearInterval(moveTimer);moveTimer=null}))});
 function stopGame(){stopAtmosphere();if(speedrunActive&&!gameOver){if(typeof nmMessage==='function')nmMessage('Während eines laufenden Speedruns kannst du das Menü nicht öffnen.');return}speedrunActive=false;speedrunFailed=false;speedrunStopClock(); $('gameMenuButton').classList.remove('hidden');$('gameMenuButton').style.display='';$('gameMenuButton').setAttribute('aria-hidden','false');$('scene').classList.remove('shake');$('deathScreen').classList.add('hidden');$('deathScreen').querySelector('.deathTitle').textContent='DU BIST TOT';$('deathScreen').querySelector('p').textContent='Das Monster hat dich erwischt.';$('deathScreen').querySelector('.deathFace').textContent='☠';$('deathScreen').querySelector('.deathFace').style.color='#d30d26';writePresence();if(heartbeat)clearInterval(heartbeat);if(ambienceTimer)clearInterval(ambienceTimer);stopHorrorMusic();if(monsterTimer)clearInterval(monsterTimer);if(moveTimer)clearInterval(moveTimer);if(threeFrameId){cancelAnimationFrame(threeFrameId);threeFrameId=null}window._nmMoving=false;gameOver=true;$('game').style.display='none';$('lobby').classList.remove('hidden')}
 </script>
+<!-- Unabhaengiger Tutorial-Start: funktioniert auch dann, wenn andere Spielskripte Fehler haben. -->
+<script>
+(function(){
+ const steps=[
+  {title:'Willkommen bei NIGHTMARE',text:'Willkommen bei NIGHTMARE. Hier lernst du, wie du einen Account erstellst und dich anmeldest.',form:['NIGHTMARE','THE LAST NIGHT','TUTORIAL STARTEN'],label:'STARTBILDSCHIRM'},
+  {title:'Zur Registrierung wechseln',text:'Tippe im Anmeldefenster auf Registrieren. Dadurch öffnet sich das Formular für einen neuen Account.',form:['ANMELDEN','REGISTRIEREN  ← HIER TIPPEN'],label:'REGISTRIERUNG ÖFFNEN'},
+  {title:'Benutzernamen wählen',text:'Gib einen Benutzernamen ein. Er muss zwischen drei und achtzehn Zeichen lang sein. Erlaubt sind Buchstaben, Zahlen und der Unterstrich.',form:['👤 Benutzername: Milan123','3 bis 18 Zeichen','WEITER'],label:'BENUTZERNAME EINGEBEN'},
+  {title:'Passwort festlegen',text:'Lege ein Passwort mit mindestens sechs Zeichen fest. Merke es dir gut und teile es mit niemandem.',form:['🔒 Passwort: mindestens 6 Zeichen','Passwort bleibt geheim','REGISTRIEREN'],label:'PASSWORT FESTLEGEN'},
+  {title:'Account erstellen',text:'Tippe auf Registrieren. Wenn alle Angaben stimmen, wird dein Account erstellt. Danach kannst du dich anmelden.',form:['Benutzername','Passwort','ACCOUNT ERSTELLEN'],label:'ACCOUNT ERSTELLEN'},
+  {title:'Einloggen und losspielen',text:'Gib deinen Benutzernamen und dein Passwort ein und tippe auf Einloggen. Danach landest du im Hauptmenü.',form:['Benutzername','Passwort','EINLOGGEN'],label:'ANMELDEN'}
+ ];
+ let index=0,voice=true;
+ const el=id=>document.getElementById(id);
+ function speak(){
+  if(!voice)return;
+  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){el('tutorialVoice').textContent='Vorleser nicht verfügbar';return;}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(steps[index].title+'. '+steps[index].text);u.lang='de-DE';u.rate=.92;u.onerror=()=>{el('tutorialVoice').textContent='Vorleser nicht verfügbar';};speechSynthesis.speak(u);}catch(e){el('tutorialVoice').textContent='Vorleser nicht verfügbar';}
+ }
+ function render(){
+  const s=steps[index],form=el('tutorialMockForm');
+  if(!form)return;
+  el('tutorialCounter').textContent='SCHRITT '+(index+1)+' / '+steps.length;
+  el('tutorialProgressFill').style.width=((index+1)/steps.length*100)+'%';
+  el('tutorialHeading').textContent=s.title;el('tutorialSubtitle').textContent=s.text;
+  el('tutorialSceneLabel').textContent=s.label;el('tutorialPrev').disabled=index===0;
+  el('tutorialNext').textContent=index===steps.length-1?'FERTIG':'WEITER';
+  form.replaceChildren();
+  s.form.forEach((v,i)=>{const d=document.createElement('div');d.className=i===s.form.length-1?'tutorialMockAction':(v.includes('Zeichen')||v.includes('geheim')?'tutorialMockHint':'tutorialMockField');d.textContent=v;form.appendChild(d);});
+  const pointer=el('tutorialPointer');pointer.style.left=index===1?'calc(50% + 34px)':'calc(50% + 26px)';pointer.style.top=['66%','69%','61%','63%','70%','68%'][index];
+  el('tutorialVoice').textContent=voice?'🔊 Vorleser: AN':'🔇 Vorleser: AUS';speak();
+ }
+ window.openLoginTutorial=function(){index=0;el('loginTutorial').classList.remove('hidden');el('loginTutorial').style.display='flex';render();};
+ window.closeLoginTutorial=function(){if('speechSynthesis'in window)speechSynthesis.cancel();el('loginTutorial').classList.add('hidden');el('loginTutorial').style.display='none';};
+ window.tutorialMove=function(n){index+=n;if(index>=steps.length){closeLoginTutorial();return;}index=Math.max(0,index);render();};
+ window.tutorialToggleVoice=function(){voice=!voice;if(!voice&&'speechSynthesis'in window)speechSynthesis.cancel();render();};
+ window.tutorialReplay=speak;
+ document.addEventListener('DOMContentLoaded',function(){
+  const b=document.querySelector('#auth button[onclick*="openLoginTutorial"]');
+  if(b)b.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();window.openLoginTutorial();},true);
+ });
+})();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
