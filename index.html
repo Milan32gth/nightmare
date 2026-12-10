@@ -133,7 +133,6 @@ function init3D(w){
    for(let z=-15;z>-140;z-=22){box(threeWorldGroup,0,1,z,5,1.5,7,dark);for(let side of [-1,1]){box(threeWorldGroup,side*3.2,2,z,1,3,1,rust);let pipe=new T.Mesh(new T.CylinderGeometry(.28,.28,13,12),rust);pipe.rotation.x=Math.PI/2;add(threeWorldGroup,pipe,side*7,5,z)}light(0,5,z,0xffa45b,.7,14)}for(let side of [-1,1])box(threeWorldGroup,side*12,7,-60,2,14,2,rust)}
   if(w===9){ // Herrenhaus: Säulen, Gemälde und Treppenpodest.
    for(let z=-12;z>-140;z-=22){for(let side of [-1,1]){box(threeWorldGroup,side*8,2.4,z,1,4.8,1,trim);box(threeWorldGroup,side*7,2.4,z-4,2.2,2.8,.16,wood);box(threeWorldGroup,side*7,2.4,z-3.88,1.7,2.2,.05,fabric)}box(threeWorldGroup,0,4.5,z,2.4,.18,2.4,trim);light(0,4,z,0xffd49a,1.2,18)}for(let i=0;i<5;i++)box(threeWorldGroup,0,.25+i*.28,-18-i*1.6,5-i*.5,.5,3,wood)}
- } 
  }else{
   // Five new locations with distinct geometry and atmosphere.
   if(w===10){const snow=mat(0xdce8ed),ice=mat(0x75b9d1,.25,.35);for(let i=0;i<34;i++){let x=(Math.random()-.5)*95,z=-8-Math.random()*135,o=new T.Mesh(new T.SphereGeometry(1,12,8),snow);o.position.set(x,-.1,z);o.scale.set(2+Math.random()*4,.45,2+Math.random()*3);threeWorldGroup.add(o)}for(let z=-15;z>-130;z-=25){for(let side of [-1,1]){box(threeWorldGroup,side*12,2.4,z,9,4.8,13,wallMat);box(threeWorldGroup,side*12,5,z,9.3,.25,13.3,dark);box(threeWorldGroup,side*12,2.5,z+6.6,3,2,.12,ice)}light(0,5,z,0x76dfff,1.8,22)}}
