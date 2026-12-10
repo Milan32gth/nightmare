@@ -251,6 +251,17 @@
 .tutorialRealRow{display:flex;gap:6px}
 .tutorialRealRow>*{flex:1;min-width:0}
 .tutorialTarget{outline:2px solid #ffd56b;box-shadow:0 0 16px #ffd56b99;position:relative;z-index:5}
+
+/* MOBILE CONTROL FIX 2026-12-10: keep visual layers from swallowing game input. */
+#game{isolation:isolate;touch-action:none}
+#scene{z-index:1}
+#scene #lookTouch{z-index:3;touch-action:none}
+#game #loadingScreen{z-index:40;pointer-events:none}
+#game #cameraButtons,#game .movePad,#game #hideBtn,#game #sprintBtn,#game #sideRun,#game #hud{z-index:60;pointer-events:auto}
+#game #deathScreen{z-index:90}
+#game button{position:relative;pointer-events:auto;touch-action:manipulation}
+#game .movePad button{touch-action:none}
+#game #hideViewMask,#game .weatherFx,#game .alarmFx,#game .ghostFx,#game #flash,#game #blood{pointer-events:none}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'"></script></head><body><div id="gameNotice" role="status" aria-live="polite"></div>
 <section class="panel" id="auth"><h1>NIGHTMARE</h1><div class="sub">THE LAST NIGHT</div><button type="button" class="alt" style="display:block;width:100%;margin:0 0 14px;border-color:#d6a64c;color:#ffe0a0" onclick="openLoginTutorial()">▶ TUTORIAL: ANMELDEN & REGISTRIEREN</button><div id="login"><b>Anmelden</b><label>Benutzername</label><input id="name" autocomplete="username" placeholder="Benutzername"><label>Passwort</label><input id="pass" type="password" autocomplete="current-password" placeholder="Passwort"><div class="row"><button onclick="signin()">Einloggen</button><button class="alt" onclick="regview()">Registrieren</button></div><div class="row"><button type="button" class="alt" onclick="saveLoginDetails()">Anmeldedaten speichern</button><button type="button" class="alt" onclick="clearLoginDetails()">Gespeicherte Daten löschen</button></div><p class="hint">Gespeicherte Anmeldedaten bleiben nur auf diesem Gerät und Browser.</p></div><div id="register" class="hidden"><b>Neuen Account erstellen</b><input id="newname" placeholder="Benutzername"><input id="newpass" type="password" placeholder="Passwort (mind. 6 Zeichen)"><div class="row"><button onclick="registerUser()">Registrieren</button><button class="alt" onclick="loginview()">Zurück</button></div></div><p id="error" class="err"></p><p class="hint">Lokale Demo: Accounts und Bans werden nur auf diesem Gerät gespeichert. Für echte Online-Spieler und gemeinsame Bans ist ein sicherer Server nötig.</p></section>
 <div id="loginTutorial" class="tutorialOverlay hidden" role="dialog" aria-modal="true" aria-labelledby="tutorialHeading">
