@@ -1072,12 +1072,21 @@ const nmTutorialSteps=[
  {title:'Account erstellen',text:'Tippe auf Registrieren. Wenn alles stimmt, wird dein Account erstellt. Danach kommst du zurück zur Anmeldung. Bei einem Fehler wird dir angezeigt, was du ändern musst.',form:[['field','Benutzername'],['field','Passwort'],['button','ACCOUNT ERSTELLEN']]},
  {title:'Einloggen und losspielen',text:'Gib deinen Benutzernamen und dein Passwort ein und tippe auf Einloggen. Nach erfolgreicher Anmeldung landest du im Hauptmenü. Viel Glück. Du wirst es brauchen.',form:[['field','Benutzername'],['field','Passwort'],['button','EINLOGGEN']]}
 ];
-let nmTutorialIndex=0,nmTutorialVoiceOn=false;
+let nmTutorialIndex=0,nmTutorialVoiceOn=true;
 function nmTutorialSpeak(){
- // Keine künstliche Browserstimme abspielen. Eine natürliche Sprecheraufnahme
- // muss als echte Audiodatei eingebunden werden.
  const button=$('tutorialVoice');
- if(button){button.textContent='🔇 Sprecher wird überarbeitet';button.disabled=true;}
+ if(button){button.disabled=false;button.textContent=nmTutorialVoiceOn?'🔊 MONSTERSPRECHER: AN':'🔇 SPRECHER: AUS';}
+ if(!nmTutorialVoiceOn||!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined')return;
+ try{
+  window.speechSynthesis.cancel();
+  const voices=window.speechSynthesis.getVoices()||[];
+  const german=voices.filter(v=>(v.lang||'').toLowerCase().startsWith('de'));
+  const voice=german.find(v=>/de-DE/i.test(v.lang||''))||german[0]||null;
+  const utter=new SpeechSynthesisUtterance(nmTutorialSteps[nmTutorialIndex].title+'. '+nmTutorialSteps[nmTutorialIndex].text);
+  utter.lang='de-DE';utter.rate=.76;utter.pitch=.38;utter.volume=1;
+  if(voice)utter.voice=voice;
+  window.speechSynthesis.speak(utter);
+ }catch(e){console.warn('Monster-Sprecher nicht verfügbar:',e)}
 }
 function nmTutorialRender(){
  const step=nmTutorialSteps[nmTutorialIndex],form=$('tutorialMockForm'),scene=$('tutorialScene');
@@ -1087,7 +1096,7 @@ function nmTutorialRender(){
  $('tutorialSubtitle').textContent=step.text;
  $('tutorialPrev').disabled=nmTutorialIndex===0;
  $('tutorialNext').textContent=nmTutorialIndex===nmTutorialSteps.length-1?'FERTIG':'WEITER';
- $('tutorialVoice').textContent='🔇 Sprecher wird überarbeitet';$('tutorialVoice').disabled=true;
+ $('tutorialVoice').textContent=nmTutorialVoiceOn?'🔊 MONSTERSPRECHER: AN':'🔇 SPRECHER: AUS';$('tutorialVoice').disabled=false;
  $('tutorialSceneLabel').textContent=['STARTBILDSCHIRM','REGISTRIERUNG ÖFFNEN','BENUTZERNAME EINGEBEN','PASSWORT FESTLEGEN','ACCOUNT ERSTELLEN','ANMELDEN'][nmTutorialIndex];
  scene.dataset.step=String(nmTutorialIndex);
  form.replaceChildren();
