@@ -64,7 +64,7 @@ service cloud.firestore {
         && request.resource.data.timeMs is int
         && request.resource.data.timeMs > 0
         && request.resource.data.timeMs < 86400000
-        && request.resource.data.season == '2026-12-10-reset1'
+        && request.resource.data.season == '2026-12-10-10level'
         && request.resource.data.updatedAt == request.time;
       allow update: if signedIn()
         && request.auth.uid == uid
@@ -74,7 +74,7 @@ service cloud.firestore {
         && request.resource.data.timeMs is int
         && request.resource.data.timeMs > 0
         && request.resource.data.timeMs < 86400000
-        && request.resource.data.season == '2026-12-10-reset1'
+        && request.resource.data.season == '2026-12-10-10level'
         && (resource.data.season != request.resource.data.season || request.resource.data.timeMs < resource.data.timeMs)
         && request.resource.data.updatedAt == request.time;
       allow delete: if isAdmin();
