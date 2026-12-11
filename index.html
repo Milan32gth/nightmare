@@ -1117,8 +1117,8 @@ function nmTutorialRender(){
 function openLoginTutorial(){nmTutorialIndex=0;$('loginTutorial').classList.remove('hidden');nmTutorialRender()}
 function closeLoginTutorial(){if('speechSynthesis'in window)window.speechSynthesis.cancel();$('loginTutorial').classList.add('hidden')}
 function tutorialMove(direction){nmTutorialIndex+=direction;if(nmTutorialIndex>=nmTutorialSteps.length){closeLoginTutorial();return}nmTutorialIndex=Math.max(0,nmTutorialIndex);nmTutorialRender()}
-function tutorialToggleVoice(){$('tutorialVoice').textContent='🔇 Sprecher wird überarbeitet';$('tutorialVoice').disabled=true;}
-function tutorialReplay(){$('tutorialVoice').textContent='🔇 Sprecher wird überarbeitet';$('tutorialVoice').disabled=true;}
+function tutorialToggleVoice(){nmTutorialVoiceOn=!nmTutorialVoiceOn;if(!nmTutorialVoiceOn&&'speechSynthesis'in window)window.speechSynthesis.cancel();else nmTutorialSpeak();$('tutorialVoice').textContent=nmTutorialVoiceOn?'🔊 MONSTERSPRECHER: AN':'🔇 SPRECHER: AUS';$('tutorialVoice').disabled=false;}
+function tutorialReplay(){if(nmTutorialVoiceOn)nmTutorialSpeak();}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('loginTutorial').classList.contains('hidden'))closeLoginTutorial()});
 
 /* Secret code can be redeemed only once per browser profile. */
